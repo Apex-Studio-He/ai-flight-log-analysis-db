@@ -1,0 +1,56 @@
+{
+  "sources": [
+    {
+      "id": "bf-decoder",
+      "ecosystem": "bf",
+      "title": "Betaflight 官方 Blackbox Tools",
+      "url": "https://github.com/betaflight/blackbox-tools",
+      "license": "GPL-3.0 (上游标记)",
+      "verified_at": "2026-12-10"
+    },
+    {
+      "id": "inav-decoder",
+      "ecosystem": "inav",
+      "title": "INAV 官方 Blackbox Tools",
+      "url": "https://github.com/iNavFlight/blackbox-tools",
+      "license": "见上游 LICENSE",
+      "verified_at": "2026-12-10"
+    },
+    {
+      "id": "ap-dataflash",
+      "ecosystem": "ap",
+      "title": "ArduPilot 官方 DataFlash 与遥测日志说明",
+      "url": "https://ardupilot.org/copter/docs/common-downloading-and-analyzing-data-logs-in-mission-planner.html",
+      "license": null,
+      "verified_at": "2026-12-10"
+    },
+    {
+      "id": "ap-pymavlink",
+      "ecosystem": "ap",
+      "title": "ArduPilot 官方 pymavlink 仓库",
+      "url": "https://github.com/ArduPilot/pymavlink",
+      "license": "见上游 COPYING",
+      "verified_at": "2026-12-10"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "bf.tracking-error",
+      "revision": 1,
+      "ecosystem": "bf",
+      "firmware_range": "日志字段和单位明确时",
+      "title": "gyro 与 setpoint 跟踪误差",
+      "body": "以同一时间样本、同一旋转单位比较陀螺实测角速度与目标角速度。RMS 和峰值定位偏离片段，不等于故障根因。结合操作输入、油门、电机输出及独立检查。",
+      "source_id": "bf-decoder"
+    },
+    {
+      "id": "bf.gps-privacy",
+      "revision": 1,
+      "ecosystem": "bf",
+      "firmware_range": "含 GPS 的 Blackbox",
+      "title": "Blackbox GPS 隐私",
+      "body": "官方解码可以生成 GPS 附带文件；本地私有处理，不把坐标、原始文件、数据库或第三方日志提交到 GitHub。",
+      "source_id": "bf-decoder"
+    }
+  ]
+}
