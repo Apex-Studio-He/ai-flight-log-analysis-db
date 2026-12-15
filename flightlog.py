@@ -16,17 +16,20 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+import history
+import overview
+import recordings
+
 ROOT = Path(__file__).resolve().parent
 DB = Path("data/flightlog.sqlite3")
-BUILD = "0.1.0"
+BUILD = "0.3.0"
 MAX_INPUT = 128 * 1024**2
 MAX_OUTPUT = 384 * 1024**2
 MAX_ROWS = 2_000_000
-FIRMWARES = {"bf": "Betaflight", "inav": "INAV", "ap": "ArduPilot"}
+FIRMWARES = {"bf": "Betaflight", "inav": "INAV", "ap": "ArduPilot", "px4": "PX4"}
 EVIDENCE_VERSION = 1
-RULESET = "bf-log-triage@1"
+RULESET = "bf-log-triage@2"
 UNIT = re.compile(r"\s*\(([^()]*)\)\s*$")
-REVISION = re.compile(rb"H Firmware revision:\s*Betaflight\s+([0-9]+\.[0-9]+\.[0-9]+(?:[-+][a-zA-Z0-9.]+)?)", re.I)
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][a-zA-Z0-9.]+)?$")
 
 
@@ -42,7 +45,7 @@ def db_open(path):
             conn.execute("PRAGMA foreign_keys = ON")
             conn.execute("PRAGMA busy_timeout = 3000")
             v = conn.execute("PRAGMA user_version").fetchone()[0]
-            if v not in (0, 1):
+            if v not in (0, 1, 2):
                 raise ValueError("数据库版本不受本程序支持")
             if not v:
                 conn.executescript("""
@@ -64,6 +67,9 @@ def db_open(path):
                 );
                 PRAGMA user_version=1;
                 """)
+            if v < 2:
+                migration = (ROOT / "history.sql").read_text(encoding="utf-8")
+                conn.executescript("BEGIN IMMEDIATE;\n" + migration)
             seed = json.loads((ROOT / "knowledge" / "builtins.json").read_text(encoding="utf-8"))
             for r in seed["sources"]:
                 conn.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?,?)",
@@ -103,12 +109,13 @@ def decode_blackbox(raw, dest, decoder, index):
     archive = dest / "log.TXT"
     shutil.copyfile(raw, archive)
     args = [str(Path(binary).resolve()), "--index", str(index),
-            "--unit-frame-time", "us", "--unit-rotation", "deg/s",
+            "--unit-frame-time", "us", "--unit-rotation", "raw",
             "--unit-vbat", "V", "--unit-amperage", "A", str(archive)]
     # This decoder may produce GPS sidecars. Stay in the temporary directory and never ingest them.
     try:
         result = subprocess.run(args, cwd=dest, timeout=120, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     except subprocess.TimeoutExpired as exc:
         raise ValueError("官方解码器超时（120 秒）；请尝试用 Explorer 分段导出。") from exc
     emitted = [f for f in dest.glob("log.*.csv") if re.fullmatch(r"log\.\d+\.csv", f.name)]
@@ -226,20 +233,6 @@ def summarize(source, explicit_time_unit=None):
     }
 
 
-def classify(raw, expected):
-    with raw.open("rb") as fh:
-        head = fh.read(262_144)
-    sig = re.search(rb"^H Product:Blackbox flight data recorder", head, re.MULTILINE)
-    if not sig:
-        raise ValueError("未找到 Blackbox 二进制日志头；不把其他格式误认作 Betaflight。")
-    rev = REVISION.search(head)
-    if expected == "bf" and not rev and re.search(rb"H Firmware revision:\s*(INAV|EmuFlight)", head, re.I):
-        raise ValueError("文件头显示并非 Betaflight，请选择对应生态。")
-    # One file might concatenate sessions. Do not infer another segment's version from the first header.
-    versions = {m.decode("ascii") for m in REVISION.findall(head)}
-    return rev.group(1).decode("ascii") if len(versions) == 1 and head.count(b"H Firmware revision:") == 1 else None
-
-
 def run_analysis(conn, opts):
     selected = opts.firmware
     if selected != "bf":
@@ -261,14 +254,20 @@ def run_analysis(conn, opts):
             raise ValueError("--csv-time-unit 仅适用已确认时间单位的 CSV。")
         if src.suffix.lower() not in (".bbl", ".bfl", ".txt", ".log"):
             raise ValueError("Betaflight 仅支持 CSV 或 .bbl/.bfl/.txt/.log Blackbox 文件。")
-        hdr = classify(src, selected)
-        if hdr and opts.segment == 1:
+        parts = list(recordings.headers(src))
+        if not 1 <= opts.segment <= len(parts):
+            raise ValueError("未找到指定 Blackbox 段。")
+        firmware, hdr, _, _ = parts[opts.segment - 1]
+        if firmware != selected:
+            raise ValueError("该段日志不是 Betaflight。")
+        if hdr:
             if version and version != hdr:
                 raise ValueError(f"给定版本 {version} 与日志头 {hdr} 不一致。")
             version, version_source = hdr, "blackbox_header"
         with tempfile.TemporaryDirectory(prefix="flightlog-") as tmp:
             csv_file, parsed = decode_blackbox(src, Path(tmp), opts.decoder, opts.segment)
             report = summarize(csv_file)
+            report["notes"].append("基础分析保留角速度原始值。用 auto 按固件和高分辨率标志换算并分析。")
     advice = {
         "status": "read_only_only", "reason": "首版没有可审计的固件版本、目标板、配置快照与参数白名单联动，不输出 set 或 save。",
         "commands": ["version", "status", "diff all"],
@@ -310,9 +309,17 @@ def compact(text):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="离线飞行日志分析数据库（首版 Betaflight）")
+    p = argparse.ArgumentParser(description="离线飞行日志分析与案例数据库")
     p.add_argument("--db", type=Path, default=DB, help="SQLite 路径；默认 data/flightlog.sqlite3")
     sub = p.add_subparsers(dest="action", required=True)
+    auto = sub.add_parser("auto", help="BF / AP 自动诊断，生成本地 HTML 和 JSON")
+    auto.add_argument("paths", nargs="+", type=Path)
+    auto.add_argument("--out", type=Path, default=Path("reports"))
+    auto.add_argument("--decoder")
+    auto.add_argument("--model", help="可选，本机 Ollama 已安装的模型名")
+    history.register(sub, FIRMWARES)
+    recordings.register(sub)
+    sub.add_parser("overview", help="导出可搜索的本地 HTML 快照").add_argument("file", type=Path)
     sub.add_parser("init", help="初始化数据库")
     sub.add_parser("sources", help="列出官方来源")
     sub.add_parser("status", help="列出生态支持状态")
@@ -337,11 +344,32 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         with closing(db_open(args.db)) as conn:
-            if args.action == "init":
-                result = {"schema": 1, "version": BUILD}
+            if args.action == "auto":
+                import auto_analysis
+                result = auto_analysis.batch(conn, args.paths, args.out, args.decoder, args.model)
+                print(compact(result))
+                return 2 if result["errors"] else 0
+            elif args.action == "init":
+                result = {"schema": 2, "version": BUILD}
+            elif args.action == "index":
+                result = recordings.scan(conn, args.folder)
+            elif args.action == "compare":
+                result = recordings.compare(recordings.resolve(conn, args.before, args.before_segment),
+                                            recordings.resolve(conn, args.after, args.after_segment))
+            elif args.action == "history-import":
+                result = history.load_cases(conn, args.file, FIRMWARES)
+            elif args.action == "history":
+                result = history.search(conn, args)
+            elif args.action == "similar":
+                result = history.similar(conn, args.id, args.limit)
+            elif args.action == "overview":
+                result = overview.report(conn, args.file)
+            elif args.action == "stats":
+                result = history.stats(conn)
             elif args.action == "status":
-                result = {"bf": "CSV 原生统计；Blackbox 文件需要官方 blackbox_decode；仅只读 CLI。",
-                          "inav": "适配预留，未实现。", "ap": "适配预留，未实现。"}
+                result = {"bf": "auto 支持 Blackbox 多段分析、频谱、跟踪和窗口检测。",
+                          "inav": "只索引日志头和案例，未解码数据帧。", "ap": "auto 支持机载 DataFlash BIN，RATE 跟踪针对 Copter。",
+                          "px4": "仅案例，未解码 ULog。"}
             elif args.action == "sources":
                 conn.row_factory = sqlite3.Row
                 result = [dict(x) for x in conn.execute("SELECT * FROM sources ORDER BY id")]
@@ -369,4 +397,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Keep the CLI's JSON and diagnostics UTF-8, including Windows pipes.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     raise SystemExit(main())
