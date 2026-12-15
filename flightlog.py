@@ -397,4 +397,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Keep the CLI's JSON and diagnostics UTF-8, including Windows pipes.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     raise SystemExit(main())
