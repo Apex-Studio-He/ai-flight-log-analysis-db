@@ -1,0 +1,1 @@
+{"id":"demo.hover","aircraft":"demo","description":"合成四轴","firmware":"inav","title":"悬停抖动，等待同工况对照","status":"open","tags":["悬停","振动"],"events":[{"kind":"feedback","origin":"合成示例","note":"飞手报告悬停时有抖动。"},{"kind":"hypothesis","origin":"合成示例","note":"振动来源待查。"}]}

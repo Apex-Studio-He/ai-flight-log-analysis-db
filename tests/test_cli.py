@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "tests/fixtures/bf-demo.csv"
@@ -21,7 +22,7 @@ class TestCLI(unittest.TestCase):
 
     def run_cmd(self, *args):
         return subprocess.run([sys.executable, str(ROOT/"flightlog.py"), "--db", str(self.db), *map(str, args)],
-                              cwd=self.root, capture_output=True, text=True)
+                              cwd=self.root, capture_output=True, encoding="utf-8")
 
     def checked(self, *args):
         p = self.run_cmd(*args)
@@ -59,8 +60,8 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(self.checked(*argv)["revision"], 1)
         self.assertEqual(self.checked(*argv)["revision"], 2)
         self.assertEqual(len(self.checked("kb-search", "振动", "--firmware", "bf")), 2)
-        with sqlite3.connect(self.db) as conn:
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
+        with closing(sqlite3.connect(self.db)) as conn:
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 2)
 
     @unittest.skipUnless(DECODER, "需要 FLIGHTLOG_TEST_DECODER 指向官方工具")
     def test_genuine_blackbox_decode_with_synthetic_frames(self):

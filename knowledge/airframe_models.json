@@ -1,0 +1,749 @@
+[
+  {
+    "id": "bf_tinywhoop_16_25",
+    "name": "微型Whoop",
+    "kind": "whoop",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      1.6,
+      2.5
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "高频混叠",
+      "轻机架噪声"
+    ],
+    "recommended_test_maneuvers": [
+      "核对采样率后比较稳定低指令窗"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_cinewhoop_25_35",
+    "name": "涵道航拍",
+    "kind": "cine",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      2.5,
+      3.5
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "保护圈共振",
+      "桨洗"
+    ],
+    "recommended_test_maneuvers": [
+      "保持同相机载荷对比平飞"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_freestyle_5",
+    "name": "五寸花飞",
+    "kind": "freestyle",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      4.5,
+      5.5
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "急停回弹",
+      "桨洗"
+    ],
+    "recommended_test_maneuvers": [
+      "比较横滚和俯仰回中"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_racing_5",
+    "name": "五寸竞速",
+    "kind": "race",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      4.5,
+      5.5
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "前馈尖峰",
+      "输出饱和"
+    ],
+    "recommended_test_maneuvers": [
+      "分离加速和巡航窗口"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_longrange_6_7",
+    "name": "远航",
+    "kind": "long",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      6.0,
+      7.5
+    ],
+    "typical_resonance_hz": [
+      80,
+      160
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "长臂低频峰",
+      "慢摆"
+    ],
+    "recommended_test_maneuvers": [
+      "相同载荷下分档平飞"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_macroquad_8_10",
+    "name": "大桨四轴",
+    "kind": "quad",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      8.0,
+      10.5
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "热量",
+      "机臂刚度"
+    ],
+    "recommended_test_maneuvers": [
+      "短悬停并复核温升"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_micro_3",
+    "name": "三寸开桨",
+    "kind": "freestyle",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      2.6,
+      4.0
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "轻载振铃"
+    ],
+    "recommended_test_maneuvers": [
+      "对比短回中与巡航"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "bf_cinema_heavy",
+    "name": "重载航拍",
+    "kind": "camera",
+    "revision": 2,
+    "firmware_scope": "bf",
+    "prop_range_inch": [
+      11.0,
+      18.0
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "核对低转遥测与失速余量",
+    "tpa_ref": "按高油门窗单独复核",
+    "common_issues": [
+      "载荷偏心",
+      "共振"
+    ],
+    "recommended_test_maneuvers": [
+      "检查悬停输出分布"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "ap_copter_small_5_10",
+    "name": "小型多旋翼",
+    "kind": "multi",
+    "revision": 2,
+    "firmware_scope": "ap",
+    "prop_range_inch": [
+      5.0,
+      10.0
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证",
+      "initial_gyro_hz_by_inches": {
+        "5": 80,
+        "10": 40,
+        "20+": 20
+      },
+      "initial_d_ratio": 0.5
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "common_issues": [
+      "多IMU差异"
+    ],
+    "recommended_test_maneuvers": [
+      "同步采集悬停批次"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "ap_copter_medium",
+    "name": "中型多旋翼",
+    "kind": "multi",
+    "revision": 2,
+    "firmware_scope": "ap",
+    "prop_range_inch": [
+      10.1,
+      14.9
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证",
+      "initial_gyro_hz_by_inches": {
+        "5": 80,
+        "10": 40,
+        "20+": 20
+      },
+      "initial_d_ratio": 0.5
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "common_issues": [
+      "谐波随转速移动"
+    ],
+    "recommended_test_maneuvers": [
+      "低指令分档悬停"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "ap_copter_heavy_15_30",
+    "name": "大型多旋翼",
+    "kind": "multi",
+    "revision": 2,
+    "firmware_scope": "ap",
+    "prop_range_inch": [
+      15.0,
+      45.0
+    ],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证",
+      "initial_gyro_hz_by_inches": {
+        "5": 80,
+        "10": 40,
+        "20+": 20
+      },
+      "initial_d_ratio": 0.5
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "common_issues": [
+      "机臂刚度",
+      "低频峰"
+    ],
+    "recommended_test_maneuvers": [
+      "同载荷短悬停并核对削波"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ]
+  },
+  {
+    "id": "ap_fixedwing",
+    "name": "固定翼",
+    "kind": "wing",
+    "revision": 2,
+    "firmware_scope": "ap",
+    "prop_range_inch": [],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "PIFF 不套用多旋翼比例"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "common_issues": [
+      "空速",
+      "舵面配平"
+    ],
+    "recommended_test_maneuvers": [
+      "区分空速档核对巡航跟踪"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "持续舵面限幅"
+    ]
+  },
+  {
+    "id": "ap_quadplane_vtol",
+    "name": "垂起固定翼",
+    "kind": "vtol",
+    "revision": 2,
+    "firmware_scope": "ap",
+    "prop_range_inch": [],
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "PIFF 不套用多旋翼比例"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "common_issues": [
+      "过渡耦合"
+    ],
+    "recommended_test_maneuvers": [
+      "分开记录悬停与巡航"
+    ],
+    "confidence": "heuristic",
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。",
+    "reference_type": "analysis_band",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "持续舵面限幅"
+    ]
+  },
+  {
+    "id": "inav_lr_5_7",
+    "name": "INAV 远航多旋翼",
+    "firmware_scope": "inav",
+    "prop_range_inch": [
+      5,
+      7.5
+    ],
+    "kind": "long",
+    "common_issues": [
+      "长臂共振",
+      "导航纠偏"
+    ],
+    "recommended_test_maneuvers": [
+      "分开核对自稳和定点"
+    ],
+    "revision": 2,
+    "reference_type": "analysis_band",
+    "confidence": "heuristic",
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "按同轴 P 与基础 D 计算，D 为零不计算，跨固件不可比"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "低油门触顶或削波增加"
+    ],
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。"
+  },
+  {
+    "id": "inav_plane",
+    "name": "INAV 固定翼",
+    "firmware_scope": "inav",
+    "prop_range_inch": [],
+    "kind": "wing",
+    "common_issues": [
+      "配平",
+      "空速变化"
+    ],
+    "recommended_test_maneuvers": [
+      "相同空速下检查舵量中值"
+    ],
+    "revision": 2,
+    "reference_type": "analysis_band",
+    "confidence": "heuristic",
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "PIFF 不套用多旋翼比例"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "持续舵面限幅"
+    ],
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。"
+  },
+  {
+    "id": "inav_flying_wing",
+    "name": "INAV 飞翼",
+    "firmware_scope": "inav",
+    "prop_range_inch": [],
+    "kind": "flying_wing",
+    "common_issues": [
+      "混控端点",
+      "重心"
+    ],
+    "recommended_test_maneuvers": [
+      "对照左右舵面行程"
+    ],
+    "revision": 2,
+    "reference_type": "analysis_band",
+    "confidence": "heuristic",
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "PIFF 不套用多旋翼比例"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "持续舵面限幅"
+    ],
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。"
+  },
+  {
+    "id": "inav_vtol",
+    "name": "INAV 垂起",
+    "firmware_scope": "inav",
+    "prop_range_inch": [],
+    "kind": "vtol",
+    "common_issues": [
+      "混控切换",
+      "模式过渡"
+    ],
+    "recommended_test_maneuvers": [
+      "分别采集巡航与悬停"
+    ],
+    "revision": 2,
+    "reference_type": "analysis_band",
+    "confidence": "heuristic",
+    "typical_resonance_hz": [
+      15,
+      600
+    ],
+    "typical_rpm_band_hz": {
+      "method": "机械 RPM 的 P10–P90 除以 60，缺少转速时未知",
+      "analysis_hz": [
+        15,
+        600
+      ]
+    },
+    "safe_filter_floor_hz": {
+      "method": "没有通用安全值，按原配置、噪声和响应验证"
+    },
+    "typical_pd_ratio_range": {
+      "method": "PIFF 不套用多旋翼比例"
+    },
+    "dynamic_idle_ref": "不套用 BF 动态怠速；核对本固件的输出范围",
+    "tpa_ref": "检查输出饱和与油门相关误差，不套用 BF 衰减",
+    "red_flag_signs": [
+      "失控、过热或动力中断",
+      "持续舵面限幅"
+    ],
+    "limits": "频带是分析窗口，最高不超过采样率的 45%。不代表实测共振、推荐滤波下限或通用调参范围。"
+  }
+]

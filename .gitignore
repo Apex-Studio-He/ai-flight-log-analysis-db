@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 data/
+llm_settings.json
 private/
 reports/
 vendor/
@@ -17,3 +18,16 @@ vendor/
 *.log
 *.zip
 .tools/
+*.[Uu][Ll][Gg]
+*.[Bb][Ff][Ll]
+*.[Bb][Bb][Ll]
+*.[Tt][Xx][Tt]
+*.jsonl
+!tests/fixtures/*.jsonl
+
+FlightReview.exe
+*.spec
+!requirements.txt
+*.BIN
+build/
+dist/
