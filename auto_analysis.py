@@ -9,7 +9,7 @@ from pathlib import Path
 import recordings
 from flightlog import ROOT, MAX_INPUT, now, sha256
 
-RULE = "flight-review@1"
+RULE = "flight-review@4"
 RUNTIME = ROOT / ".tools/runtime"
 if RUNTIME.exists():
     sys.path.insert(0,str(RUNTIME))
@@ -24,6 +24,13 @@ def local_summary(report,model):
     data["tracking_deg_s"] = report["signal"].get("tracking",{})
     data["windows"] = report["signal"].get("windows",[])
     data["peaks_hz"] = {k:s["peak_hz"] for k,s in report["signal"].get("spectra",{}).items()}
+    if "plan" in report:
+        p=report["plan"]
+        data["aircraft"]=p["aircraft"]
+        data["measured_pid"]=report.get("pid_terms",{})
+        data["steady"]={k:{field:v.get(field) for field in ("seconds","rms","slow","hf","d")} for k,v in report.get("quiet",{}).items()}
+        data["limitations"]=p["blocks"]
+        data["gyro_batches"]=report.get("gyro_batches",[])
     prompt = ("用中文写不超过180字的复盘。只依据所给观测，引用两个有单位的数据，说明还欠缺的证据。"
               "不推断具体部件损坏，不给修改参数或解锁操作。异常窗口是相对排名，指令变化也会入选。"
               "时间为段内秒数，VIBE 为 m/s²。缺少的字段不作判断。\n"+json.dumps(data,ensure_ascii=False))
@@ -67,7 +74,7 @@ def identify(path):
 
 def store_report(c,r):
     fw=r["firmware"]
-    src="blackbox_header" if fw=="bf" else ("dataflash_version" if r["version"] else "unknown")
+    src="blackbox_header" if fw in ("bf","inav") else ("dataflash_version" if r["version"] else "unknown")
     params=(r["source_sha256"],r["segment"],fw,r["version"],src,RULE)
     with c:
         c.execute("""INSERT OR IGNORE INTO cases
@@ -99,7 +106,13 @@ def neighbours(c,r):
     return sorted(items,key=lambda item:item["distance"])[:3]
 
 
-def batch(conn,paths,out,decoder=None,model=None,progress=None):
+def batch(conn,paths,out,decoder=None,model=None,progress=None,*,description="",config=None,initial=False,comparison=False,ai=None,retain=None,inav_decoder=None,fleet_id=""):
+    import tuning_sandbox, kb_retriever, llm_prompts, llm_providers, llm_settings
+    ai=ai or llm_settings.load("offline")
+    if ai["provider"]=="offline" and model and ai.get("force_offline"):
+        raise ValueError("明确离线时不可同时指定 Ollama 模型")
+    import tuning,followup,fleet
+    backup=tuning.backup_text(config) if config else ""
     import review_page
     folder=out/datetime.now().strftime("review-%Y%m%d-%H%M%S-%f")
     folder.mkdir(parents=True,exist_ok=False)
@@ -114,17 +127,23 @@ def batch(conn,paths,out,decoder=None,model=None,progress=None):
             inputs.append(p)
     if not inputs:
         raise ValueError("没有找到待分析日志")
+    if comparison and (len(inputs)!=2 or len(paths)!=2 or any(p.is_dir() for p in paths)):
+        raise ValueError("对比模式请按先后顺序只选两份同机日志，先基准，后复飞。")
+    if config and len(inputs)>1 and not comparison:
+        raise ValueError("一份配置只对应一台飞机。请选择单份日志，或启用两份同机复飞对比。")
     for n,p in enumerate(inputs,1):
         if progress:
             progress(n,len(inputs),p.name)
         try:
+            if config and config.resolve()==p.resolve():
+                continue
             fw,headers=identify(p)
             digest=sha256(p)
             if digest in seen:
                 duplicates+=1
                 continue
             seen.add(digest)
-            if fw=="bf" and any(h[0]=="bf" for h in headers):
+            if fw=="bf":
                 with conn:
                     recordings.index_one(conn,p)
         except (ValueError,OSError) as exc:
@@ -135,18 +154,19 @@ def batch(conn,paths,out,decoder=None,model=None,progress=None):
                 if fw=="ap":
                     import ap_log
                     r=ap_log.read(p)
+                elif header[0]=="inav":
+                    import inav_log
+                    r=inav_log.read(p,segment,header,inav_decoder)
                 else:
                     import bf_log
                     r=bf_log.read(p,segment,header,decoder_path(decoder))
                 r.update(source_sha256=digest,ruleset=RULE)
                 r["report_id"]=store_report(conn,r)
                 r["file"]=p.name
-                if model:
-                    try:
-                        r["llm"]=local_summary(r,model)
-                        r["model"]=model
-                    except Exception:
-                        r["notes"].append("本地语言模型未生成有效回答，保留实测数据及异常检测结果。")
+                use_backup=backup if len(inputs)==1 or (comparison and n==2) else ""
+                r["plan"]=tuning.plan(r,description,use_backup if len(headers)==1 else "",initial)
+                if comparison and n==1:
+                    r["plan"]["blocks"].append("基准记录仅用于对照。")
                 results.append(r)
             except Exception as exc:
                 # Keep independent recordings usable even when a parser rejects a segment.
@@ -156,6 +176,53 @@ def batch(conn,paths,out,decoder=None,model=None,progress=None):
         r["history"]=[dict(id=k,title=v,status=s) for k,v,s in conn.execute(
             """SELECT DISTINCT id,title,status FROM current_history JOIN events USING(id,revision)
             WHERE sha=? AND segment=?""",(r["source_sha256"],r["segment"]))]
+    if comparison and (len(results)!=2 or errors or results[0]["source_sha256"]==results[-1]["source_sha256"]):
+        errors.append(dict(file="复飞对比",reason="需要两份不同的单段日志，未完成对比。"))
+        comparison=False
+    if comparison and ((results[0]["version"],results[0]["vehicle"],results[0]["firmware"]) !=
+                        (results[1]["version"],results[1]["vehicle"],results[1]["firmware"])):
+        results[1]["plan"].update(candidate=[],rollback=[],reason="")
+        results[1]["plan"]["blocks"].append("两次日志的固件版本、板型或控制器不一致。")
+    if not comparison and len(paths)>1 and config:
+        for entry in results:
+            entry["plan"].update(candidate=[],rollback=[],reason="")
+            entry["plan"]["blocks"].append("两份记录不满足复飞对照条件。")
+    for j,r in enumerate(results):
+        paired=not comparison or j==1
+        use=backup if paired and (len(inputs)==1 and len(results)==1 or comparison) and not errors else ""
+        tuning_sandbox.gate(r,use,ai["readonly"] or not paired,ai["provider"]!="offline")
+        if model and ai["provider"]=="offline" and r["safety_gate"]["level"]!=tuning_sandbox.RED:
+            try:
+                r["llm"]=local_summary(r,model)
+                r["model"]=model
+            except Exception:
+                r["notes"].append("本地语言模型未生成有效回答，保留实测数据及异常检测结果。")
+    followup.attach(conn,results,comparison)
+    for r in results:
+        fleet.attach(conn,r,fleet_id)
+        kb_retriever.retrieve(conn,r)
+        if ai["provider"]!="offline":
+            try:
+                r["expert"]=llm_prompts.ask(r,ai)
+                expert=r["expert"]
+                if expert.get("candidate"):
+                    r["plan"].update(candidate=expert["candidate"],rollback=expert["rollback"],
+                                     reason="AI 草案已通过本地范围与原值核查。不能保证实机安全。")
+            except llm_providers.Failure as exc:
+                if retain is not None:
+                    r["_ui_error"]=str(exc)
+                r["notes"].append("模型请求或格式校验失败，保留离线报告。")
+            except Exception:
+                r["notes"].append("AI 处理失败，保留离线判断。")
+    if retain is not None:
+        retain.extend(dict(r) for r in results)
+        for r in results:
+            r.pop("_ui_error",None)
+    for i,r in enumerate(results,1):
+        s=r["plan"]
+        for label,field in (("查询","query"),("试调","candidate"),("回退","rollback")):
+            if s[field]:
+                (folder/f"{i:02d}-{label}.txt").write_text("\n".join(s[field])+"\n",encoding="utf-8")
     payload=dict(results=results,errors=errors,duplicates=duplicates,inputs=len(inputs))
     (folder/"review.json").write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2),encoding="utf8")
     (folder/"index.html").write_text(review_page.render(payload),encoding="utf8")

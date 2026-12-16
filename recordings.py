@@ -8,7 +8,7 @@ from pathlib import Path
 SIGNATURE = b"H Product:Blackbox flight data recorder"
 BLACKBOX = {".bbl", ".bfl", ".log", ".txt"}
 FIELDS = frozenset("""
-blackbox_high_resolution rollPID pitchPID yawPID levelPID rates rc_rates rc_rate rc_expo rc_yaw_expo
+blackbox_high_resolution simplified_pids_mode rollPID pitchPID yawPID levelPID rates rc_rates rc_rate rc_expo rc_yaw_expo
 gyro_lpf_hz dterm_lpf_hz dynamicGyroNotchQ dynamicGyroNotchMinHz
 axisAccelerationLimitRollPitch axisAccelerationLimitYaw rpm_gyro_filter_enabled
 tpa_breakpoint tpa_rate looptime d_max d_min d_max_advance d_max_gain

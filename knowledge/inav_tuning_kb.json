@@ -1,0 +1,422 @@
+[
+  {
+    "id": "inav.guide.mc",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "D 对快速角速度变化敏感，先在稳定油门复核 60–600 Hz 滤后谱与 D 项 RMS"
+    ],
+    "title": "多旋翼阻尼",
+    "body": "D 对快速角速度变化敏感，先在稳定油门复核 60–600 Hz 滤后谱与 D 项 RMS。先核对模式和输出映射，再在同工况复核。若低频误差下降但高频输出和温升增加，停用试调。",
+    "side_effects": "若低频误差下降但高频输出和温升增加，停用试调",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.cd",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "CD 响应目标的变化。对齐急停后 35–380 ms 内的反向误差与 F 项"
+    ],
+    "title": "控制导数",
+    "body": "CD 响应目标的变化。对齐急停后 35–380 ms 内的反向误差与 F 项。先核对模式和输出映射，再在同工况复核。回中复摆增多就撤销本次手感变化。",
+    "side_effects": "回中复摆增多就撤销本次手感变化",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.ez",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "自动计算会联动多个增益。对照同一 profile 的 P/I/D/CD 四项及 ez_enabled"
+    ],
+    "title": "EZ-Tune",
+    "body": "自动计算会联动多个增益。对照同一 profile 的 P/I/D/CD 四项及 ez_enabled。先核对模式和输出映射，再在同工况复核。散改可能被覆盖，恢复原 EZ 配置再重建基线。",
+    "side_effects": "散改可能被覆盖，恢复原 EZ 配置再重建基线",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.gyro",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "主低通压低高频并产生相位延迟，同档计算 20 log10(滤前RMS/滤后RMS) dB"
+    ],
+    "title": "陀螺主低通",
+    "body": "主低通压低高频并产生相位延迟，同档计算 20 log10(滤前RMS/滤后RMS) dB。先核对模式和输出映射，再在同工况复核。延迟增大且噪声无改善时恢复原截止频率。",
+    "side_effects": "延迟增大且噪声无改善时恢复原截止频率",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.dterm",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "发热"
+    ],
+    "trigger_signals": [
+      "比较同轴同档 60 Hz 以上的 D 项与滤后角速度 RMS 比，分母接近零时不作比值解释"
+    ],
+    "title": "D 项低通",
+    "body": "比较同轴同档 60 Hz 以上的 D 项与滤后角速度 RMS 比，分母接近零时不作比值解释。先核对模式和输出映射，再在同工况复核。滤波过松会增加温升，异常时停飞查机械。",
+    "side_effects": "滤波过松会增加温升，异常时停飞查机械",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.notch",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "long"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "谱峰低于搜索下界会漏检。用至少 2 个油门档检查 15–70 Hz 与 60–600 Hz 峰"
+    ],
+    "title": "动态陷波下界",
+    "body": "谱峰低于搜索下界会漏检。用至少 2 个油门档检查 15–70 Hz 与 60–600 Hz 峰。先核对模式和输出映射，再在同工况复核。下界过低可能影响控制响应，延迟变大恢复原值。",
+    "side_effects": "下界过低可能影响控制响应，延迟变大恢复原值",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.q",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "中心频率除以实际 Q 近似带宽 Hz。先确认固件 Q 的存储倍率再对照峰宽"
+    ],
+    "title": "动态陷波宽度",
+    "body": "中心频率除以实际 Q 近似带宽 Hz。先确认固件 Q 的存储倍率再对照峰宽。先核对模式和输出映射，再在同工况复核。过窄会漏掉漂移峰，残留增大时恢复。",
+    "side_effects": "过窄会漏掉漂移峰，残留增大时恢复",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.rpm",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "long"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "机械基频 Hz 等于机械 RPM 除以 60，逐路核对 1/2/3 次谐波，单个汇总 ESC 值不能替代每路"
+    ],
+    "title": "转速来源",
+    "body": "机械基频 Hz 等于机械 RPM 除以 60，逐路核对 1/2/3 次谐波，单个汇总 ESC 值不能替代每路。先核对模式和输出映射，再在同工况复核。掉点可能导致误判，先查遥测再评价滤波。",
+    "side_effects": "掉点可能导致误判，先查遥测再评价滤波",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.wing",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "前馈承担主要目标速率输出。按相近空速 m/s 比较滚转目标与实际 RMS，剔除手动直通段"
+    ],
+    "title": "固定翼 PIFF",
+    "body": "前馈承担主要目标速率输出。按相近空速 m/s 比较滚转目标与实际 RMS，剔除手动直通段。先核对模式和输出映射，再在同工况复核。过强前馈会放大急停，回摆恶化恢复 FF。",
+    "side_effects": "过强前馈会放大急停，回摆恶化恢复 FF",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.trim",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "持续舵面偏置可来自重心或连杆。相同空速比较中位脉宽减 1500 µs 并对照真实中点"
+    ],
+    "title": "自动配平",
+    "body": "持续舵面偏置可来自重心或连杆。相同空速比较中位脉宽减 1500 µs 并对照真实中点。先核对模式和输出映射，再在同工况复核。自动配平可能掩盖机械偏差，先恢复可靠中位。",
+    "side_effects": "自动配平可能掩盖机械偏差，先恢复可靠中位",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.servo",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "端点饱和使误差无法消除。统计 1000–2000 µs 名义范围外帧占比，再查实际行程"
+    ],
+    "title": "舵面限幅",
+    "body": "端点饱和使误差无法消除。统计 1000–2000 µs 名义范围外帧占比，再查实际行程。先核对模式和输出映射，再在同工况复核。名义端点不等于实机端点，卡滞时停飞。",
+    "side_effects": "名义端点不等于实机端点，卡滞时停飞",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.piff",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "对比同一模式两次以上回中，测 10%–90% 上升时间和反向误差"
+    ],
+    "title": "巡航速率环",
+    "body": "对比同一模式两次以上回中，测 10%–90% 上升时间和反向误差。先核对模式和输出映射，再在同工况复核。不能把 MC 的 D 值移到固定翼，出现持续蛇行恢复配平。",
+    "side_effects": "不能把 MC 的 D 值移到固定翼，出现持续蛇行恢复配平",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.nav",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "long"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "导航外环改变目标速率。按 navState 逐段核对跟踪 P95 °/s 和模式切换时间"
+    ],
+    "title": "定点纠偏",
+    "body": "导航外环改变目标速率。按 navState 逐段核对跟踪 P95 °/s 和模式切换时间。先核对模式和输出映射，再在同工况复核。定点漂移不能直接归因内环，需补同步导航质量。",
+    "side_effects": "定点漂移不能直接归因内环，需补同步导航质量",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.rth",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "RTH 产生自动倾斜指令。按 BOX 位 8 定位返航开始秒数并检查角速度目标"
+    ],
+    "title": "返航路径",
+    "body": "RTH 产生自动倾斜指令。按 BOX 位 8 定位返航开始秒数并检查角速度目标。先核对模式和输出映射，再在同工况复核。过渡大动作不能算手动超调，需独立模式片段。",
+    "side_effects": "过渡大动作不能算手动超调，需独立模式片段",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/rc_modes.h",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.vbat",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "long"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "高电流会造成端电压下跌。对照低于 35% 与高于 65% 的有效油门窗电压差 V"
+    ],
+    "title": "电压与载荷",
+    "body": "高电流会造成端电压下跌。对照低于 35% 与高于 65% 的有效油门窗电压差 V。先核对模式和输出映射，再在同工况复核。长时放电混入压差，换电池后应重建基线。",
+    "side_effects": "长时放电混入压差，换电池后应重建基线",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.bias",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "重心偏移导致稳定输出不均。对比 1 秒低指令窗的四路均值极差与均值百分比"
+    ],
+    "title": "四路输出偏置",
+    "body": "重心偏移导致稳定输出不均。对比 1 秒低指令窗的四路均值极差与均值百分比。先核对模式和输出映射，再在同工况复核。风和姿态亦能产生偏置，不凭单窗换电机。",
+    "side_effects": "风和姿态亦能产生偏置，不凭单窗换电机",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.vtol",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "vtol"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "过渡时推力分配改变。核对 1 起算的 mixer_profile 和各阶段的舵面跨度 µs"
+    ],
+    "title": "构型切换",
+    "body": "过渡时推力分配改变。核对 1 起算的 mixer_profile 和各阶段的舵面跨度 µs。先核对模式和输出映射，再在同工况复核。跨模式混算会误导增益判断，切换机型保持只读。",
+    "side_effects": "跨模式混算会误导增益判断，切换机型保持只读",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.yaw",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "偏航"
+    ],
+    "trigger_signals": [
+      "整体推力饱和时偏航可用力矩下降。核对各电机触顶百分比及首次时刻 s"
+    ],
+    "title": "偏航动力余量",
+    "body": "整体推力饱和时偏航可用力矩下降。核对各电机触顶百分比及首次时刻 s。先核对模式和输出映射，再在同工况复核。先排查低转和动力不均，零转速异常时停飞。",
+    "side_effects": "先排查低转和动力不均，零转速异常时停飞",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.rate",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "按相邻时间中值求采样率 Hz。超过 1.8 倍间隔断开，频率只解释到采样率 45%"
+    ],
+    "title": "采样可靠性",
+    "body": "按相邻时间中值求采样率 Hz。超过 1.8 倍间隔断开，频率只解释到采样率 45%。先核对模式和输出映射，再在同工况复核。频谱混叠可能伪造低峰，缺数据时不改陷波。",
+    "side_effects": "频谱混叠可能伪造低峰，缺数据时不改陷波",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.launch",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "上冲或失控"
+    ],
+    "trigger_signals": [
+      "弹射与手动控制目标不同。按 BOX 位 14 核查启动和结束秒数，逐帧对照电机与俯仰"
+    ],
+    "title": "弹射助推",
+    "body": "弹射与手动控制目标不同。按 BOX 位 14 核查启动和结束秒数，逐帧对照电机与俯仰。先核对模式和输出映射，再在同工况复核。异常上冲先停飞拆桨，检查姿态与舵向。",
+    "side_effects": "异常上冲先停飞拆桨，检查姿态与舵向",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/rc_modes.h",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "inav.guide.wingmix",
+    "revision": 1,
+    "ecosystem": "inav",
+    "firmware_range": "7.x / 8.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "升降与副翼共享舵面。对比左右输出在相同指令下的差值 µs，核对混控符号"
+    ],
+    "title": "飞翼混控",
+    "body": "升降与副翼共享舵面。对比左右输出在相同指令下的差值 µs，核对混控符号。先核对模式和输出映射，再在同工况复核。单侧接近实际端点会削弱另一控制轴，先排除连杆问题。",
+    "side_effects": "单侧接近实际端点会削弱另一控制轴，先排除连杆问题",
+    "source_note": "https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml",
+    "confidence": "heuristic"
+  }
+]

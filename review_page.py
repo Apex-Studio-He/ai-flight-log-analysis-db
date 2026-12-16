@@ -51,11 +51,14 @@ def table(headers,rows):
 def card(r,active):
     sig=r["signal"]
     fw=r["firmware"]
-    name="Betaflight" if fw=="bf" else "ArduPilot"
+    name={"bf":"Betaflight","ap":"ArduPilot","inav":"INAV"}[fw]
     summary=f'{name} {r["version"]} · {r["vehicle"]} · 第 {r["segment"]} 段 · {r["duration_s"]} s'
     if sig:
         summary+=f' · {sig["rate_hz"]} Hz · {sig["samples"]} 帧'
     s=f'<details class="case" data-fw="{fw}" {"open" if active else ""}><summary><i>{fw.upper()} · #{r["report_id"]}</i><b>{e(r["file"])}</b><small>{e(summary)}</small></summary><section>'
+    if "plan" in r:
+        from coach_page import report
+        s+=report(r,table)
     if "low_command" in r:
         d=r["low_command"]
         s+=f'<p class="box flag">优先复核 {d["first"]} s 附近。首次出现油门指令 {d["command"]} 且至少一路电机触顶。整段共 {d["samples"]} 帧满足指令 ≤ 1200 且输出触顶，需区分起降、姿态纠正和碰撞。</p>'
@@ -126,10 +129,10 @@ def card(r,active):
 
 def render(data):
     count=len(data["results"])
-    s=HEAD+f'''<header><small>FLIGHT REVIEW　 /　LOCAL 0.3</small><h1>飞行日志复盘</h1>
+    s=HEAD+f'''<header><small>FLIGHT REVIEW　 /　0.6 · OFFLINE REPORT</small><h1>飞行日志复盘</h1>
     <p>{data["inputs"]} 个输入　·　{count} 段已分析　·　{data["duplicates"]} 个重复文件　·　{len(data["errors"])} 项未完成</p></header>
     <nav><input type="search" placeholder="搜索文件名、固件、机型或案例" aria-label="搜索">
-    <select aria-label="固件"><option value="">所有固件</option><option value="bf">Betaflight</option><option value="ap">ArduPilot</option></select>
+    <select aria-label="固件"><option value="">所有固件</option><option value="bf">Betaflight</option><option value="ap">ArduPilot</option><option value="inav">INAV</option></select>
     <button>展开 / 收起全部</button></nav>'''
     for err in data["errors"]:
         s+=f'<p class="box flag">{e(err["file"])} · {e(err["reason"])}</p>'

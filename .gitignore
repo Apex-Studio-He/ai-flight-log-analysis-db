@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 data/
+llm_settings.json
 private/
 reports/
 vendor/
@@ -24,41 +25,9 @@ vendor/
 *.jsonl
 !tests/fixtures/*.jsonl
 
+FlightReview.exe
 *.spec
-*.[Bb][Ii][Nn]
+!requirements.txt
+*.BIN
 build/
 dist/
-
-# Never publish customer logs, telemetry, credentials or Windows build outputs.
-venv/
-logs/
-exports/
-chat-archive/
-*.exe
-*.msi
-*.dll
-*.[Tt][Ll][Oo][Gg]
-*.[Gg][Pp][Xx]
-*.[Kk][Mm][Ll]
-*.[Kk][Mm][Zz]
-*.[Uu][Ll][Oo][Gg]
-*.bag
-*.pcap*
-*.pem
-*.p12
-*.pfx
-*.key
-*.ppk
-*.kdbx
-credentials*.json
-secrets*.json
-credentials*.yml
-credentials*.yaml
-secrets*.yml
-secrets*.yaml
-*.local.json
-.DS_Store
-Thumbs.db
-
-# Public runtime manifest is not a raw TXT flight log.
-!/requirements.txt

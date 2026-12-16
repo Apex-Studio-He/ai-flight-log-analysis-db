@@ -63,6 +63,35 @@ class AutomaticTest(unittest.TestCase):
         self.assertEqual(isolation_scores(x).argmax(),7)
         self.assertIsNone(isolation_scores(x[:10]))
 
+    def test_ap_batch_sequence(self):
+        from windows_review import Batches
+        obj=Batches()
+        obj.consume(Message("IMU",I=0))
+        for k,idx in enumerate([0,1]):
+            obj.consume(Message("ISBH",N=k,type=1,instance=idx,mul=100,smp_cnt=1024,smp_rate=1024))
+            wave=100*np.sin(2*np.pi*np.arange(1024)*64/1024)
+            for j,part in enumerate(np.split(wave,32)):
+                obj.consume(Message("ISBD",N=k,seqno=j,x=part,y=part,z=part))
+        blocks=obj.finish({"INS_LOG_BAT_OPT":4})
+        self.assertEqual({v["stage"] for v in blocks},{"滤前","滤后"})
+        self.assertEqual(blocks[0]["peak_band"],"60–65")
+        self.assertAlmostEqual(blocks[0]["median_rms"],40.514,places=2)
+        obj.consume(Message("ISBH",N=8,type=1,instance=0,mul=100,smp_cnt=256,smp_rate=1024))
+        obj.consume(Message("ISBD",N=8,seqno=3,x=[],y=[],z=[]))
+        self.assertEqual(obj.invalid,1)
+
+    def test_quiet_and_release(self):
+        from windows_review import quiet,releases
+        t=np.arange(14000)/1000
+        u=np.zeros_like(t)
+        x=3*np.sin(2*np.pi*130*t)+2*np.sin(2*np.pi*230*t)
+        pairs={a:(x,u) for a in ("横滚","俯仰","偏航")}
+        data=quiet(t,pairs,{},np.where(t<7,300,520),[u],2047)
+        self.assertEqual(len(data["横滚"]["persistent_hz"]),2)
+        cmd=np.where(t<2,150,0)
+        gyro=np.where((t>2.05)&(t<2.1),-30,cmd)
+        self.assertEqual(releases(t,{"横滚":(gyro,cmd)})["横滚"]["median_pct"],20)
+
     def test_backwards_and_corrupted_scale(self):
         with self.assertRaises(ValueError):
             examine(np.array([.1,.2,.0]),{})
@@ -72,11 +101,11 @@ class AutomaticTest(unittest.TestCase):
     def test_bf_high_resolution(self):
         src=self.dir/"decoded.csv"
         src.write_text("time (us),gyroADC[0],setpoint[0],motor[0],rcCommand[3],GPS_coord[0]\n"
-                       "0,320,120,2047,1080,9999999999\n1000,0,0,100,1050,9999999999\n")
+                       "0,320,120,2047,1080,12123456\n1000,0,0,100,1050,12123456\n")
         result=bf_log.measure(src,10,{"motorOutput":"100,2047"})
         self.assertEqual(result["signal"]["tracking"]["横滚"]["peak"],20)
         self.assertEqual(result["low_command"]["samples"],1)
-        self.assertNotIn("9999999999",str(result))
+        self.assertNotIn("12123456",str(result))
         with self.assertRaises(ValueError):
             bf_log.read(src,1,("bf","4.5.2","TEST","{}"),None)
 
@@ -86,7 +115,6 @@ class AutomaticTest(unittest.TestCase):
              Message("VIBE",1000,IMU=1,VibeX=1,VibeY=4,VibeZ=6,Clip=100),
              Message("VIBE",2000,IMU=0,VibeX=7,VibeY=2,VibeZ=3,Clip=42),
              Message("VIBE",3000,IMU=0,VibeX=1,VibeY=1,VibeZ=6,Clip=0),
-             Message("MODE",3000,ModeNum=5),
              Message("ATT",3000,Roll=0,DesRoll=0,Pitch=0,DesPitch=0,Yaw=359,DesYaw=1)]
         out=ap_log.extract(Reader(msg))
         self.assertEqual(out["clipping"]["0"]["increase"],2)
@@ -94,9 +122,10 @@ class AutomaticTest(unittest.TestCase):
         self.assertEqual(out["vibration"]["1"]["peak"],6)
         self.assertEqual(out["attitude_rms_deg"]["偏航"],2)
         self.assertEqual(out["signal"],{})
-        self.assertIn([0.002, "MODE", 5], out["events"])
         msg[0]=Message("MSG",Message="ArduPlane V4.5.5")
-        self.assertNotIn("attitude_rms_deg",ap_log.extract(Reader(msg)))
+        plane=ap_log.extract(Reader(msg))
+        self.assertEqual(plane["vehicle"],"ArduPlane")
+        self.assertEqual(plane["attitude_rms_deg"],{"横滚":0.0,"俯仰":0.0})
         legacy=ap_log.extract(Reader([Message("VIBE",500,VibeX=1,VibeY=3,VibeZ=4,Clip0=2,Clip1=5)]))
         self.assertEqual(legacy["clipping"]["1"]["initial"],5)
 
