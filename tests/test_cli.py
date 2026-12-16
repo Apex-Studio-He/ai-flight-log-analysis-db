@@ -22,7 +22,7 @@ class TestCLI(unittest.TestCase):
 
     def run_cmd(self, *args):
         return subprocess.run([sys.executable, str(ROOT/"flightlog.py"), "--db", str(self.db), *map(str, args)],
-                              cwd=self.root, capture_output=True, text=True)
+                              cwd=self.root, capture_output=True, encoding="utf-8")
 
     def checked(self, *args):
         p = self.run_cmd(*args)
