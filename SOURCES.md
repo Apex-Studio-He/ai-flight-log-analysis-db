@@ -50,7 +50,7 @@
 
 ## 0.6 解码与分析依据
 
-- [INAV 官方解码器](https://github.com/iNavFlight/blackbox-tools/tree/cf74006cba156b0589fb948643759be88bf2f6e7) 按固定提交逐个核对 Git blob SHA-1，使用项目的 Zig 编译器编译。运行 python build_inav.py，然后运行 package_windows.ps1。发布包 third-party/inav-blackbox-tools 中附本次编译所用源码和 LICENSE。
+- [INAV 官方解码器](https://github.com/iNavFlight/blackbox-tools/tree/cf74006cba156b0589fb948643759be88bf2f6e7) 按固定提交逐个核对 Git blob SHA-1，使用项目的 Zig 编译器编译。运行 python build_inav.py，然后运行 package_windows.ps1。当前本地打包脚本只把 INAV 解码器和 LICENSE 嵌入候选 EXE，不会生成 third-party/inav-blackbox-tools 目录。对外分发前须另外准备与实际二进制匹配的对应源码、许可证及重建说明，并核对其他随包依赖的分发要求。
 - [INAV 7.1.2 黑盒](https://github.com/iNavFlight/inav/blob/7.1.2/src/main/blackbox/blackbox.c)、[8.0.1 黑盒](https://github.com/iNavFlight/inav/blob/8.0.1/src/main/blackbox/blackbox.c)、[速率目标](https://github.com/iNavFlight/inav/blob/7.1.2/src/main/flight/pid.c)、[模式位](https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/rc_modes.h)、[配置项](https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/settings.yaml)及 [CLI](https://github.com/iNavFlight/inav/blob/7.1.2/src/main/fc/cli.c) 用于核对物理单位、BOX 掩码、ez_enabled 和 profile 恢复行。
 - [BF 4.3.2 Blackbox](https://github.com/betaflight/betaflight/blob/4.3.2/src/main/blackbox/blackbox.c) 对应旧角速度写入路径。AP 参考[日志字段](https://ardupilot.org/copter/docs/logmessages.html)、[谐波跟踪模式](https://ardupilot.org/copter/docs/common-imu-notch-filtering.html)和[固定翼速率回路](https://ardupilot.org/plane/docs/new-roll-and-pitch-tuning.html)。
 - 观察窗口、差异门槛与模型检索属于软件启发式。知识库中的来源说明物理机制与记录格式。没有将通用分析带宽标记为特定机型已经验证的物理范围。
