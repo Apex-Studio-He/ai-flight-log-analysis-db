@@ -95,21 +95,27 @@ Windows 版也可调用 FlightReview.exe --batch，后接 --craft、--config、-
 
 ## 从源码运行与打包
 
-Windows x64、Python 3.11，以下命令从仓库根目录运行。依赖装入项目自己的 .tools。Windows 构建脚本按固定提交下载解码器所需的上游源码，校对 Git blob 后编译。
+Windows x64 复现当前 CI 构建请用 Python 3.14.10（含 Tcl/Tk），以下命令从仓库根目录用 PowerShell 运行。依赖只装入项目自己的 `.tools` 目录。两个解码器均从固定上游提交获取源码，核对 Git blob 后编译。
 
-    python -m pip install --target .tools/runtime numpy==2.2.6 pymavlink==2.4.50
-    python -m pip install --target .tools/compiler ziglang==0.13.0
-    python build_bf.py
-    python FlightReview.pyw
-    python flightlog.py auto private/logs/demo.bbl private/logs/demo.bin
-    python -m pip install --target .tools/packaging pyinstaller==6.16.0
-    ./package_windows.ps1
+```powershell
+python -m pip install --only-binary=:all: --target .tools/runtime numpy==2.5.5 pymavlink==2.4.50
+python -m pip install --only-binary=:all: --target .tools/compiler ziglang==0.13.0
+python build_bf.py
+python build_inav.py
+$env:PYTHONPATH = (Resolve-Path .tools/runtime).Path
+python FlightReview.pyw
+python -m pip install --only-binary=:all: --target .tools/packaging pyinstaller==6.22.3
+./package_windows.ps1
+```
 
-Linux 可用 bash install-parsers.sh 构建 BF 工具。auto 也能通过 --decoder 传入可信本地工具路径。安装时需要网络，日常分析无需互联网。单文件程序为本地自用构建，未签名，未随 Git 源码发布。
+Linux 可用 `bash install-parsers.sh` 构建 BF 工具。CLI 的 `auto` 命令也能通过 `--decoder` 指定可信的本地工具。安装与下载源码需要网络，离线分析不需要网络。上面的 Windows 脚本只生成未签名的本地候选 EXE，不生成完整的第三方分发材料，也不发布或留存 CI 附件。CI 的离线批处理验证不等于桌面窗口或交互验收。
 
-运行完整回归时，设置环境变量 FLIGHTLOG_TEST_DECODER 为官方解码器绝对路径，公开 AP 样本的来源和校验值见 SOURCES.md。
+回归测试：将 `FLIGHTLOG_TEST_DECODER` 指向 BF 解码器的绝对路径。用于跑齐测试的公开 ArduPilot 样本下载命令和 SHA-256 在 [Windows CI 工作流](.github/workflows/windows-verify.yml) 中：
 
-    python -m unittest discover -s tests -v
+```powershell
+$env:FLIGHTLOG_TEST_DECODER = (Resolve-Path .tools/blackbox_decode.exe).Path
+python -m unittest discover -s tests -v
+```
 
 ## 从一份日志到多次复飞
 
