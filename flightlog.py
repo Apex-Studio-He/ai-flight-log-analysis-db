@@ -11,22 +11,24 @@ import sqlite3
 import statistics
 import subprocess
 import sys
-import tempfile
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+import history
+import overview
+import recordings
+
 ROOT = Path(__file__).resolve().parent
 DB = Path("data/flightlog.sqlite3")
-BUILD = "0.1.0"
+BUILD = "0.6.0"
 MAX_INPUT = 128 * 1024**2
 MAX_OUTPUT = 384 * 1024**2
 MAX_ROWS = 2_000_000
-FIRMWARES = {"bf": "Betaflight", "inav": "INAV", "ap": "ArduPilot"}
+FIRMWARES = {"bf": "Betaflight", "inav": "INAV", "ap": "ArduPilot", "px4": "PX4"}
 EVIDENCE_VERSION = 1
-RULESET = "bf-log-triage@1"
+RULESET = "bf-log-triage@2"
 UNIT = re.compile(r"\s*\(([^()]*)\)\s*$")
-REVISION = re.compile(rb"H Firmware revision:\s*Betaflight\s+([0-9]+\.[0-9]+\.[0-9]+(?:[-+][a-zA-Z0-9.]+)?)", re.I)
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][a-zA-Z0-9.]+)?$")
 
 
@@ -42,10 +44,9 @@ def db_open(path):
             conn.execute("PRAGMA foreign_keys = ON")
             conn.execute("PRAGMA busy_timeout = 3000")
             v = conn.execute("PRAGMA user_version").fetchone()[0]
-            if v not in (0, 1):
+            if v not in (0, 1, 2):
                 raise ValueError("数据库版本不受本程序支持")
-            if not v:
-                conn.executescript("""
+            base_schema = """
                 CREATE TABLE IF NOT EXISTS sources (
                   id TEXT PRIMARY KEY, ecosystem TEXT NOT NULL, title TEXT NOT NULL,
                   url TEXT NOT NULL, license TEXT, verified_at TEXT NOT NULL
@@ -62,9 +63,16 @@ def db_open(path):
                   ruleset TEXT NOT NULL, report_json TEXT NOT NULL, created_at TEXT NOT NULL,
                   UNIQUE(source_sha256, segment, firmware, firmware_version, version_source, ruleset)
                 );
-                PRAGMA user_version=1;
-                """)
+                """
+            from flightdiag import catalog
+            history_schema = (ROOT / "history.sql").read_text(encoding="utf-8")
+            # Existing v2 databases predate the catalog. Keep schema and seed in one transaction.
+            craft_schema = (ROOT / "craft.sql").read_text(encoding="utf-8")
+            conn.executescript("\n".join(("BEGIN IMMEDIATE;", base_schema, history_schema, craft_schema)))
+            catalog.seed(conn)
             seed = json.loads((ROOT / "knowledge" / "builtins.json").read_text(encoding="utf-8"))
+            import kb_retriever
+            kb_retriever.seed(conn)
             for r in seed["sources"]:
                 conn.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?,?)",
                              tuple(r[k] for k in ("id", "ecosystem", "title", "url", "license", "verified_at")))
@@ -95,20 +103,25 @@ def split_name(name):
     return (name[:m.start()].strip(), m.group(1).strip()) if m else (name.strip(), "未标注")
 
 
-def decode_blackbox(raw, dest, decoder, index):
+def decode_blackbox(raw, dest, decoder, index, *, inav=False):
     # Trust only an explicitly installed local executable, not anything in the log or repository.
     binary = shutil.which(decoder)
     if not binary:
         raise ValueError("找不到 blackbox_decode。请按 README 安装，或先用 Blackbox Explorer 导出 CSV。")
+    if inav and Path(binary).name.lower() in ("blackbox_decode","blackbox_decode.exe"):
+        raise ValueError("请使用专用 INAV 解码器，不能混用 BF 解码器")
     archive = dest / "log.TXT"
     shutil.copyfile(raw, archive)
     args = [str(Path(binary).resolve()), "--index", str(index),
-            "--unit-frame-time", "us", "--unit-rotation", "deg/s",
+            "--unit-frame-time", "us", "--unit-rotation", "raw",
             "--unit-vbat", "V", "--unit-amperage", "A", str(archive)]
+    if inav:
+        args[1:1]=["--unit-flags","raw"]
     # This decoder may produce GPS sidecars. Stay in the temporary directory and never ingest them.
     try:
         result = subprocess.run(args, cwd=dest, timeout=120, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     except subprocess.TimeoutExpired as exc:
         raise ValueError("官方解码器超时（120 秒）；请尝试用 Explorer 分段导出。") from exc
     emitted = [f for f in dest.glob("log.*.csv") if re.fullmatch(r"log\.\d+\.csv", f.name)]
@@ -119,7 +132,7 @@ def decode_blackbox(raw, dest, decoder, index):
     return emitted[0], "blackbox_decode"
 
 
-def summarize(source, explicit_time_unit=None):
+def summarize(source, explicit_time_unit=None, *, rotation_scale=None):
     axes = ("roll", "pitch", "yaw")
     with source.open(encoding="utf-8-sig", newline="") as fh:
         rows = csv.reader(fh, skipinitialspace=True)
@@ -143,18 +156,20 @@ def summarize(source, explicit_time_unit=None):
         if time_scale is None:
             raise ValueError("无法确认时间单位，表头须为 time (us)、time (ms) 或 time (s)。")
         signal_names = [
-            k for k in fields if re.match(r"^(gyroADC|setpoint|motor)\[\d+\]$", k)
+            k for k in fields if re.fullmatch(r"(?:gyroADC|setpoint|motor)\[\d+\]|(?:gyroUnfilt(?:ered)?|axis[PIDF])\[[0-2]\]|(?:debug|rcCommand)\[[0-3]\]", k)
             or k in ("vbatLatest", "amperageLatest", "vbat", "amperage")
         ]
         if not signal_names:
-            raise ValueError("未找到首版支持的 Betaflight 信号列，请核对 CSV 类型。")
+            raise ValueError("未找到支持的 Betaflight 信号列，请核对 CSV 类型。")
         signals = {k: {"samples": 0, "min": math.inf, "max": -math.inf, "max_at_s": None} for k in signal_names}
         pairs = {}
         for i, axis in enumerate(axes):
             g, s = fields.get(f"gyroADC[{i}]"), fields.get(f"setpoint[{i}]")
             # Never subtract numerically similar but undefined/mismatched units.
             if g and s and g[1].lower() == s[1].lower() and g[1].lower() in ("deg/s", "°/s", "rad/s"):
-                pairs[axis] = [g[0], s[0], g[1], 0, 0.0, 0.0, None]
+                pairs[axis] = [g[0], s[0], g[1], 0, 0.0, 0.0, None, 1]
+            elif g and s and rotation_scale and all(field[1].lower() in ("raw", "未标注") for field in (g,s)):
+                pairs[axis] = [g[0], s[0], "deg/s", 0, 0.0, 0.0, None, rotation_scale]
         num_rows = skipped = backward = duplicates = 0
         intervals = []
         start = last = None
@@ -192,7 +207,7 @@ def summarize(source, explicit_time_unit=None):
                 actual, expected = (numeric(row[r[j]]) for j in (0, 1))
                 if actual is None or expected is None:
                     continue
-                error = abs(actual-expected)
+                error = abs(actual-expected)/r[7]
                 if not math.isfinite(error) or error > 1e9:
                     continue
                 r[3] += 1
@@ -226,68 +241,15 @@ def summarize(source, explicit_time_unit=None):
     }
 
 
-def classify(raw, expected):
-    with raw.open("rb") as fh:
-        head = fh.read(262_144)
-    sig = re.search(rb"^H Product:Blackbox flight data recorder", head, re.MULTILINE)
-    if not sig:
-        raise ValueError("未找到 Blackbox 二进制日志头；不把其他格式误认作 Betaflight。")
-    rev = REVISION.search(head)
-    if expected == "bf" and not rev and re.search(rb"H Firmware revision:\s*(INAV|EmuFlight)", head, re.I):
-        raise ValueError("文件头显示并非 Betaflight，请选择对应生态。")
-    # One file might concatenate sessions. Do not infer another segment's version from the first header.
-    versions = {m.decode("ascii") for m in REVISION.findall(head)}
-    return rev.group(1).decode("ascii") if len(versions) == 1 and head.count(b"H Firmware revision:") == 1 else None
-
-
 def run_analysis(conn, opts):
-    selected = opts.firmware
-    if selected != "bf":
-        raise ValueError(f"{FIRMWARES[selected]} 暂未实现解码与诊断；没有按 Betaflight 的规则假装分析。")
-    src = opts.log
-    if not src.is_file() or not 0 < src.stat().st_size <= MAX_INPUT:
-        raise ValueError("请输入可读的单个文件，大小 1 字节到 128 MiB。")
-    digest = sha256(src)
-    version = opts.firmware_version or ""
-    version_source = "user_declared" if version else "unknown"
-    if version and not VERSION.fullmatch(version):
-        raise ValueError("--firmware-version 应是明确的版本号，例如 4.5.3（不要把固件目标名放这里）。")
-    if src.suffix.lower() == ".csv":
-        if opts.segment != 1:
-            raise ValueError("CSV 代表单个已导出片段，不支持指定别的 segment。")
-        parsed, report = "betaflight_csv", summarize(src, opts.csv_time_unit)
-    else:
-        if opts.csv_time_unit:
-            raise ValueError("--csv-time-unit 仅适用已确认时间单位的 CSV。")
-        if src.suffix.lower() not in (".bbl", ".bfl", ".txt", ".log"):
-            raise ValueError("Betaflight 仅支持 CSV 或 .bbl/.bfl/.txt/.log Blackbox 文件。")
-        hdr = classify(src, selected)
-        if hdr and opts.segment == 1:
-            if version and version != hdr:
-                raise ValueError(f"给定版本 {version} 与日志头 {hdr} 不一致。")
-            version, version_source = hdr, "blackbox_header"
-        with tempfile.TemporaryDirectory(prefix="flightlog-") as tmp:
-            csv_file, parsed = decode_blackbox(src, Path(tmp), opts.decoder, opts.segment)
-            report = summarize(csv_file)
-    advice = {
-        "status": "read_only_only", "reason": "首版没有可审计的固件版本、目标板、配置快照与参数白名单联动，不输出 set 或 save。",
-        "commands": ["version", "status", "diff all"],
-        "note": "仅在已确认是 Betaflight 的设备上手动执行。返回的配置请脱敏，不执行写入。"
-    }
-    report.update({"schema_version": EVIDENCE_VERSION, "source_sha256": digest, "ecosystem": selected,
-                   "firmware_version": version or None, "version_source": version_source, "segment": opts.segment,
-                   "parser": parsed, "ruleset": RULESET, "cli": advice,
-                   "knowledge_notice": "知识笔记只做可追溯参考，不作为自动执行指令。"})
-    blob = json.dumps(report, ensure_ascii=False, allow_nan=False)
-    with conn:
-        conn.execute("""INSERT OR IGNORE INTO cases
-                     (source_sha256, segment, firmware, firmware_version, version_source, ruleset, report_json, created_at)
-                     VALUES (?,?,?,?,?,?,?,?)""",
-                     (digest, opts.segment, selected, version, version_source, RULESET, blob, now()))
-    return report
+    from flightdiag.analysis import run_analysis as analyze_log
+    return analyze_log(conn, opts)
 
 
 def knowledge_add(conn, args):
+    import kb_retriever
+    if args.id in {k["id"] for k in kb_retriever.builtin()}:
+        raise ValueError("请勿覆盖内置规则，请使用个人笔记 ID")
     if not re.fullmatch("[a-zA-Z0-9_.-]{1,80}", args.id):
         raise ValueError("知识条目 ID 只允许字母、数字、下划线、点、短横线。")
     if args.file.stat().st_size > 256*1024 or not args.title.strip() or not args.firmware_range.strip():
@@ -310,38 +272,97 @@ def compact(text):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="离线飞行日志分析数据库（首版 Betaflight）")
+    p = argparse.ArgumentParser(description="离线飞行日志分析与案例数据库")
     p.add_argument("--db", type=Path, default=DB, help="SQLite 路径；默认 data/flightlog.sqlite3")
     sub = p.add_subparsers(dest="action", required=True)
+    auto = sub.add_parser("auto", help="BF / AP 自动诊断，生成本地 HTML 和 JSON")
+    auto.add_argument("paths", nargs="+", type=Path)
+    auto.add_argument("--out", type=Path, default=Path("reports"))
+    auto.add_argument("--decoder")
+    import llm_settings
+    llm_settings.flags(auto)
+    auto.add_argument("--inav-decoder")
+    auto.add_argument("--fleet",default="")
+    auto.add_argument("--model", help="可选，本机 Ollama 已安装的模型名")
+    auto.add_argument("--craft",default="",help="机型和现象，例如 BF 5寸花飞 有杂音")
+    auto.add_argument("--config",type=Path,help="BF dump all 或 MAVProxy param save 文件")
+    auto.add_argument("--initial",action="store_true",help="AP 首次配置复核")
+    auto.add_argument("--compare",action="store_true",help="比较两份同机单段记录，先旧后新")
+    sub.add_parser("prepare",help="按机型生成只读核对命令").add_argument("craft")
+    from flightdiag import catalog, config, pipeline, sources
+    config.register(sub)
+    sources.register(sub)
+    catalog.register(sub)
+    pipeline.register(sub)
+    history.register(sub, FIRMWARES)
+    recordings.register(sub)
+    sub.add_parser("overview", help="导出可搜索的本地 HTML 快照").add_argument("file", type=Path)
     sub.add_parser("init", help="初始化数据库")
     sub.add_parser("sources", help="列出官方来源")
     sub.add_parser("status", help="列出生态支持状态")
     sub.add_parser("cases", help="列出已为本库分析的日志摘要 ID")
     analyze = sub.add_parser("analyze", help="解析单份日志及保存报告")
     analyze.add_argument("log", type=Path)
-    analyze.add_argument("--firmware", choices=FIRMWARES, default="bf")
+    analyze.add_argument("--firmware", choices=FIRMWARES)
+    analyze.add_argument("--craft",default="")
+    analyze.add_argument("--config",type=Path)
     analyze.add_argument("--firmware-version")
     analyze.add_argument("--csv-time-unit", choices=("us", "ms", "s"), help="仅在核对导出来源后为未标注时间列指定单位")
     analyze.add_argument("--segment", type=int, default=1)
-    analyze.add_argument("--decoder", default="blackbox_decode")
+    analyze.add_argument("--inav-decoder")
+    analyze.add_argument("--decoder")
     k = sub.add_parser("kb-search", help="离线按关键字查询知识库")
     k.add_argument("term")
     k.add_argument("--firmware", choices=FIRMWARES)
     k = sub.add_parser("kb-add", help="从本地 Markdown／文本新增知识修订")
     k.add_argument("id")
-    k.add_argument("title")
-    k.add_argument("file", type=Path)
-    k.add_argument("--firmware", choices=FIRMWARES, required=True)
-    k.add_argument("--firmware-range", required=True)
+    k.add_argument("title",nargs="?")
+    k.add_argument("file", type=Path,nargs="?")
+    k.add_argument("--firmware", choices=FIRMWARES)
+    k.add_argument("--firmware-range")
     k.add_argument("--source-id")
     args = p.parse_args(argv)
     try:
+        if args.action == "config":
+            print(compact(config.init() if args.operation == "init" else config.check()))
+            return 0
         with closing(db_open(args.db)) as conn:
-            if args.action == "init":
-                result = {"schema": 1, "version": BUILD}
+            if args.action == "prepare":
+                import aircraft
+                print(aircraft.guide(args.craft))
+                return 0
+            if args.action == "auto":
+                import auto_analysis
+                result = auto_analysis.batch(conn, args.paths, args.out, args.decoder, args.model, description=args.craft,config=args.config,initial=args.initial,comparison=args.compare,ai=llm_settings.options(args),fleet_id=args.fleet,inav_decoder=args.inav_decoder)
+                print(compact(result))
+                return 2 if result["errors"] else 0
+            elif args.action in ("identify", "craft-add", "craft-list"):
+                result = catalog.run(conn, args)
+            elif args.action == "sync-specs":
+                result = sources.sync(conn, args)
+            elif args.action == "diagnose":
+                result = pipeline.run(conn, args)
+            elif args.action == "init":
+                result = {"schema": 2, "version": BUILD}
+            elif args.action == "index":
+                result = recordings.scan(conn, args.folder)
+            elif args.action == "compare":
+                result = recordings.compare(recordings.resolve(conn, args.before, args.before_segment),
+                                            recordings.resolve(conn, args.after, args.after_segment))
+            elif args.action == "history-import":
+                result = history.load_cases(conn, args.file, FIRMWARES)
+            elif args.action == "history":
+                result = history.search(conn, args)
+            elif args.action == "similar":
+                result = history.similar(conn, args.id, args.limit)
+            elif args.action == "overview":
+                result = overview.report(conn, args.file)
+            elif args.action == "stats":
+                result = history.stats(conn)
             elif args.action == "status":
-                result = {"bf": "CSV 原生统计；Blackbox 文件需要官方 blackbox_decode；仅只读 CLI。",
-                          "inav": "适配预留，未实现。", "ap": "适配预留，未实现。"}
+                result = {"bf": "auto 支持 Blackbox 多段分析、频谱、跟踪和窗口检测。",
+                          "inav": "auto 支持 INAV 7/8 专用解码及诊断。", "ap": "auto 支持机载 DataFlash BIN，RATE 跟踪针对 Copter。",
+                          "px4": "仅案例，未解码 ULog。"}
             elif args.action == "sources":
                 conn.row_factory = sqlite3.Row
                 result = [dict(x) for x in conn.execute("SELECT * FROM sources ORDER BY id")]
@@ -354,7 +375,13 @@ def main(argv=None):
                 result = [dict(x) for x in conn.execute(
                     "SELECT id, firmware, firmware_version, segment, ruleset, created_at FROM cases ORDER BY id DESC LIMIT 100")]
             elif args.action == "kb-add":
-                result = knowledge_add(conn, args)
+                if not args.file and not args.title and args.id.lower().endswith(".json"):
+                    import kb_retriever
+                    result=kb_retriever.import_file(conn,Path(args.id))
+                elif all((args.title,args.file,args.firmware,args.firmware_range)):
+                    result = knowledge_add(conn, args)
+                else:
+                    raise ValueError("请传入 JSON 文件或完整的笔记信息。")
             else:
                 values = (f"%{args.term}%",)*2
                 extra = " AND ecosystem=?" if args.firmware else ""
@@ -362,6 +389,10 @@ def main(argv=None):
                 query = "SELECT * FROM knowledge WHERE (title LIKE ? OR body LIKE ?)" + extra + " ORDER BY id,revision DESC LIMIT 50"
                 result = [dict(x) for x in conn.execute(query, values + ((args.firmware,) if args.firmware else ()))]
         print(compact(result))
+        if args.action=="diagnose" and sys.stdout.isatty() and "cli" in result:
+            for title,key in (("试调","candidate"),("回滚","rollback")):
+                print(f"\n# {title} · 断电卸桨并先用 diff all 备份，只执行其中一段")
+                print("\n".join(result["cli"][key]))
     except (ValueError, OSError, sqlite3.Error, csv.Error) as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2

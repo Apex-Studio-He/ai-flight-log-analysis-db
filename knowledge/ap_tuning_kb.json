@@ -1,0 +1,384 @@
+[
+  {
+    "id": "ap.guide.order",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "按每次解锁区间的时长 s 与输出状态建立基线"
+    ],
+    "title": "工程顺序",
+    "body": "先查安装、供电、校准和悬停。记录批次后再复核陷波、低通与闭环，分步保存参数差异。复核时按每次解锁区间的时长 s 与输出状态建立基线。混入地面怠速会压低误差。",
+    "side_effects": "混入地面怠速会压低误差。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/ArduPilot/MethodicConfigurator",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.vibe",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "按轴复核 P95 是否达到 30 m/s²"
+    ],
+    "title": "加速度",
+    "body": "分别看各 IMU 的三轴 VIBE，区分起降尖峰与持续偏高。P95 是本软件的汇总门槛。复核时按轴复核 P95 是否达到 30 m/s²。只看全段平均值会隐藏尖峰。",
+    "side_effects": "只看全段平均值会隐藏尖峰。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-measuring-vibration.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.clip",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "检查 Clip 增量是否大于 0 以及首次时刻 s"
+    ],
+    "title": "削波",
+    "body": "查看 Clip 增量与发生时刻。起始非零不代表本次新增，计数回退时分段核查。复核时检查 Clip 增量是否大于 0 以及首次时刻 s。计数器重置不能当作削波消失。",
+    "side_effects": "计数器重置不能当作削波消失。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-measuring-vibration.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.imu",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "同一时刻比较不同 IMU 峰值差 m/s²"
+    ],
+    "title": "传感器差异",
+    "body": "同一时段比较多颗 IMU 的轴向分布。单颗异常优先检查安装和局部接触。复核时同一时刻比较不同 IMU 峰值差 m/s²。局部松动会污染单颗传感器。",
+    "side_effects": "局部松动会污染单颗传感器。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-measuring-vibration.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.batch",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "比较同轴批次 10–600 Hz 公共频带 RMS"
+    ],
+    "title": "批次字段",
+    "body": "检查 INS_LOG_BAT_MASK 与 OPT，确认采样率、传感器实例和前后级。丢块不跨批拼接。复核时比较同轴批次 10–600 Hz 公共频带 RMS。丢块会造成假峰。",
+    "side_effects": "丢块会造成假峰。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-raw-imu-logging.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.rate",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "25–100 Hz 用相关滞后 ms，100 Hz 以上再看阶跃"
+    ],
+    "title": "频谱采样",
+    "body": "RATE 用于控制跟踪。电机主峰应以足够采样率的惯性数据复核，超过奈奎斯特频率不可判读。复核时25–100 Hz 用相关滞后 ms，100 Hz 以上再看阶跃。低频 RATE 不足以核实转速谐波。",
+    "side_effects": "低频 RATE 不足以核实转速谐波。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-raw-imu-logging.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.static",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "第 n 次谐波名义范围为 n×(中心频率 ± 带宽/2) Hz"
+    ],
+    "title": "固定陷波",
+    "body": "中心频率和带宽只描述名义范围。检查谐波掩码与主峰是否相交，再对照滤后残留。复核时第 n 次谐波名义范围为 n×(中心频率 ± 带宽/2) Hz。带宽过大会牺牲相位余量。",
+    "side_effects": "带宽过大会牺牲相位余量。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.esc",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "检查每路转速正值占比及最大掉点间隔 s"
+    ],
+    "title": "ESC跟踪",
+    "body": "模式 3 需要有效 ESC 遥测。检查转速比例与时间覆盖，缺失时不能宣称动态陷波跟随良好。复核时检查每路转速正值占比及最大掉点间隔 s。单电调断流会破坏跟踪。",
+    "side_effects": "单电调断流会破坏跟踪。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.fft",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "比较 PkAvg 与 PkX/Y/Z 的漂移 Hz，并查 PM.Load"
+    ],
+    "title": "FFT跟踪",
+    "body": "模式 4 需机载 FFT 支持和可用的峰值估计。对照目标频带及处理器负担。复核时比较 PkAvg 与 PkX/Y/Z 的漂移 Hz，并查 PM.Load。FFT 运算过载可能降低实时性。",
+    "side_effects": "FFT 运算过载可能降低实时性。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.thr",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "比较 MOT_THST_HOVER 与 REF，名义频率近似基频乘以油门与 REF 比值的平方根"
+    ],
+    "title": "油门跟踪",
+    "body": "模式 1 以油门为代理，参考值需要对应悬停工况。载荷和电压变化会改变映射。复核时比较 MOT_THST_HOVER 与 REF，名义频率近似基频乘以油门与 REF 比值的平方根。电压和载荷改变会改变拟合。",
+    "side_effects": "电压和载荷改变会改变拟合。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.mask",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "比较 1、2、3 次峰及 MaxT µs"
+    ],
+    "title": "多次谐波",
+    "body": "先核实谐波阶次。每增加一组需复核 CPU 余量和滤后相位代价。复核时比较 1、2、3 次峰及 MaxT µs。多重谐波增加计算负担。",
+    "side_effects": "多重谐波增加计算负担。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.gyro",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "初配锚点 5 寸 80 Hz、10 寸 40 Hz、20 寸及以上 20 Hz"
+    ],
+    "title": "陀螺低通",
+    "body": "首次配置按实际桨径核对 INS_GYRO_FILTER。已有稳定配置不应仅为追齐参考值而改动。复核时初配锚点 5 寸 80 Hz、10 寸 40 Hz、20 寸及以上 20 Hz。不应覆盖已调滤波。",
+    "side_effects": "不应覆盖已调滤波。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/setting-up-for-tuning.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.dterm",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "初配参考 FLTD 和 FLTT 各为陀螺截止 Hz 的一半"
+    ],
+    "title": "D项低通",
+    "body": "区分 ATC_RAT 的 FLTD 和目标 FLTT。两者作用路径不同，不能从同一噪声峰同时调高。复核时初配参考 FLTD 和 FLTT 各为陀螺截止 Hz 的一半。过低目标低通会延迟跟踪。",
+    "side_effects": "过低目标低通会延迟跟踪。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/setting-up-for-tuning.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.size",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "对照 20 Hz 参考与同档慢摆 RMS °/s"
+    ],
+    "title": "大桨参考",
+    "body": "大桨响应慢，20 寸及以上的 20 Hz 仅作初配参考。确认结构刚度和实际滤后频带。复核时对照 20 Hz 参考与同档慢摆 RMS °/s。惯量和刚度差异会限制适用性。",
+    "side_effects": "惯量和刚度差异会限制适用性。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/setting-up-for-tuning.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.auto",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "先看每一轴 VIBE P95 与 Clip 增量是否为 0，分别判断"
+    ],
+    "title": "自动调参前",
+    "body": "确认稳定悬停、无削波、振动可控和动力余量。软件的日志核对不能替代现场检查。复核时先看每一轴 VIBE P95 是否低于 30 m/s²，并核对 Clip 增量是否为 0。未排除传感器异常会使自动辨识失真。",
+    "side_effects": "未排除传感器异常会使自动辨识失真。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/autotune.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.quick",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "multi"
+    ],
+    "symptom_tags": [],
+    "trigger_signals": [
+      "逐次保存 3 轴 P/I/D/FF 差值和复飞误差"
+    ],
+    "title": "QuikTune",
+    "body": "核对脚本和版本支持，保存完整基线。不要把 QuikTune 与 AutoTune 的结果混成一次变更。复核时逐次保存 3 轴 P/I/D/FF 差值和复飞误差。多个工具连续改值难以回退。",
+    "side_effects": "多个工具连续改值难以回退。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/ArduPilot/MethodicConfigurator",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.arm",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "比较最长解锁段和全段误差 RMS °/s"
+    ],
+    "title": "解锁区间",
+    "body": "按 ARM 状态分段。缺少结束事件的区间保持开放，不能把全日志时长当作飞行时间。复核时比较最长解锁段和全段误差 RMS °/s。缺解锁起点时不可认定在空。",
+    "side_effects": "缺解锁起点时不可认定在空。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/logmessages.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.output",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "按映射复核各路 P95–P5 输出差 µs"
+    ],
+    "title": "舵机输出",
+    "body": "由 SERVO 功能映射确认输出用途。RCOU 通道跨度不等于电机推力或舵面角度。复核时按映射复核各路 P95–P5 输出差 µs。限幅将使目标无法跟踪。",
+    "side_effects": "限幅将使目标无法跟踪。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/logmessages.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.wing",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "wing"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "按相近空速 m/s 比较前馈和实际速率"
+    ],
+    "title": "固定翼速率",
+    "body": "先核对配平、空速与舵面行程。分别检查 RLL_RATE 和 PTCH_RATE 的 FF 及速率跟踪。复核时按相近空速 m/s 比较前馈和实际速率。空速差异会改变舵效。",
+    "side_effects": "空速差异会改变舵效。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/plane/docs/new-roll-and-pitch-tuning.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.quad",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [
+      "vtol"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "分别比较垂起与巡航时的跟踪误差 P95 °/s"
+    ],
+    "title": "垂起固定翼",
+    "body": "分离悬停、过渡和巡航。Q_A_RAT 仅用于垂起侧，勿直接套用固定翼速率环。复核时分别比较垂起与巡航时的跟踪误差 P95 °/s。混用速率环会导致错误的控制器改值。",
+    "side_effects": "混用速率环会导致错误的控制器改值。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/plane/docs/quadplane-vtol-tuning.html",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "ap.guide.pid",
+    "revision": 2,
+    "ecosystem": "ap",
+    "firmware_range": "4.4.x / 4.5.x / 4.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "对照 Dmod 小于 0.99 的比例和限幅标记"
+    ],
+    "title": "分轴跟踪",
+    "body": "用目标与实际速率差核对 PIDR、PIDP、PIDY，区分输出限幅与控制误差。复核时对照 Dmod 小于 0.99 的比例和限幅标记。输出受限时提高增益可能加重振荡。",
+    "side_effects": "输出受限时提高增益可能加重振荡。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://ardupilot.org/copter/docs/logmessages.html",
+    "confidence": "heuristic"
+  }
+]

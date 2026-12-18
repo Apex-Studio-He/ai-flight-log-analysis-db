@@ -1,0 +1,86 @@
+{
+  "airframe_class": {
+    "id": "longrange_4inch",
+    "label": "Sub250 轻远航",
+    "kind": "long",
+    "firmware": "bf",
+    "prop_range_inch": [
+      4,
+      4
+    ],
+    "cell_options": [
+      4
+    ],
+    "layouts": [
+      "true_x",
+      "deadcat"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "flywoo_explorer_lr4",
+      "brand": "Flywoo",
+      "name": "Explorer LR4",
+      "aliases": [
+        "ExplorerLR4",
+        "探索者LR4",
+        "飞屋探索者4",
+        "飞屋Explorer4",
+        "Explorer4",
+        "飞屋探索者"
+      ],
+      "confidence": "community_typical",
+      "prop": 4,
+      "cells": 4
+    },
+    {
+      "id": "geprc_crocodile_baby_4",
+      "brand": "GEPRC",
+      "name": "Crocodile Baby 4",
+      "aliases": [
+        "CrocodileBaby4",
+        "格普小鳄鱼4",
+        "小鳄鱼4",
+        "格普小鳄鱼"
+      ],
+      "confidence": "community_typical",
+      "prop": 4,
+      "cells": 4
+    },
+    {
+      "id": "iflight_chimera4",
+      "brand": "iFlight",
+      "name": "Chimera4",
+      "aliases": [
+        "Chimera4",
+        "翼飞奇美拉4",
+        "奇美拉4"
+      ],
+      "confidence": "community_typical",
+      "prop": 4,
+      "cells": null
+    },
+    {
+      "id": "darwinfpv_foldape4",
+      "brand": "DarwinFPV",
+      "name": "FoldApe4",
+      "aliases": [
+        "FoldApe4",
+        "达尔文折叠猿4",
+        "折叠猿4"
+      ],
+      "confidence": "community_typical",
+      "prop": 4,
+      "cells": null
+    }
+  ]
+}

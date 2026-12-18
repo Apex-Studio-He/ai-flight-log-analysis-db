@@ -1,0 +1,116 @@
+{
+  "airframe_class": {
+    "id": "dji_closed_fpv",
+    "label": "DJI 闭源整机",
+    "kind": "cine",
+    "firmware": "dji",
+    "prop_range_inch": null,
+    "cell_options": [],
+    "layouts": [],
+    "hover_prior_pct": null,
+    "resonance_search_hz": null,
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "dji_avata_2",
+      "brand": "DJI",
+      "name": "Avata 2",
+      "aliases": [
+        "Avata2",
+        "阿瓦塔2",
+        "阿凡达2",
+        "大疆Avata2",
+        "大疆飞眼2",
+        "阿瓦塔二代",
+        "Avata二代"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_avata",
+      "brand": "DJI",
+      "name": "Avata",
+      "aliases": [
+        "Avata",
+        "阿瓦塔",
+        "阿凡达",
+        "大疆Avata",
+        "大疆飞眼"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_fpv",
+      "brand": "DJI",
+      "name": "FPV",
+      "aliases": [
+        "DJIFPVDrone",
+        "大疆FPV穿越机",
+        "DJIFPV",
+        "大疆穿越机",
+        "大疆FPV"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_neo",
+      "brand": "DJI",
+      "name": "Neo",
+      "aliases": [
+        "DJINeo",
+        "大疆Neo",
+        "Neo",
+        "大疆小白"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_mavic",
+      "brand": "DJI",
+      "name": "Mavic",
+      "aliases": [
+        "Mavic",
+        "御3",
+        "大疆御"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_mini",
+      "brand": "DJI",
+      "name": "Mini",
+      "aliases": [
+        "DJIMini",
+        "大疆Mini",
+        "大疆迷你"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "dji_air",
+      "brand": "DJI",
+      "name": "Air",
+      "aliases": [
+        "DJIAir",
+        "大疆Air",
+        "大疆御Air"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    }
+  ]
+}

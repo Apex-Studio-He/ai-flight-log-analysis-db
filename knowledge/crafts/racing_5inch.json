@@ -1,0 +1,84 @@
+{
+  "airframe_class": {
+    "id": "racing_5inch",
+    "label": "高刚性五寸竞速",
+    "kind": "race",
+    "firmware": "bf",
+    "prop_range_inch": [
+      4.5,
+      5.5
+    ],
+    "cell_options": [
+      6
+    ],
+    "layouts": [
+      "true_x",
+      "stretched_x"
+    ],
+    "hover_prior_pct": [
+      20,
+      45
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "five33_switchback",
+      "brand": "Five33",
+      "name": "Switchback",
+      "aliases": [
+        "Switchback",
+        "Five33回旋",
+        "五三三Switchback",
+        "533Switchback"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": 6
+    },
+    {
+      "id": "five33_lightswitch",
+      "brand": "Five33",
+      "name": "LightSwitch",
+      "aliases": [
+        "LightSwitch",
+        "五三三LightSwitch",
+        "533LightSwitch"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": 6
+    },
+    {
+      "id": "iflight_mach_r5",
+      "brand": "iFlight",
+      "name": "Mach R5",
+      "aliases": [
+        "MachR5",
+        "翼飞马赫5",
+        "马赫R5",
+        "翼飞马赫R5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": 6
+    },
+    {
+      "id": "tbs_source_two",
+      "brand": "TBS",
+      "name": "Source Two",
+      "aliases": [
+        "SourceTwo",
+        "TBS源二",
+        "TBS二号"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    }
+  ]
+}

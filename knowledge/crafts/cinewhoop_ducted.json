@@ -1,0 +1,174 @@
+{
+  "airframe_class": {
+    "id": "cinewhoop_ducted",
+    "label": "涵道拍摄机",
+    "kind": "cine",
+    "firmware": "bf",
+    "prop_range_inch": [
+      1.6,
+      3.5
+    ],
+    "cell_options": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "layouts": [
+      "ducted",
+      "upright",
+      "pusher"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "betafpv_pavo20_pro_ii",
+      "brand": "BetaFPV",
+      "name": "Pavo20 Pro II",
+      "aliases": [
+        "Pavo20ProII",
+        "Pavo20Pro2",
+        "帕沃20Pro二代",
+        "贝塔Pavo20ProII"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.2,
+      "cells": null
+    },
+    {
+      "id": "betafpv_pavo20_pro",
+      "brand": "BetaFPV",
+      "name": "Pavo20 Pro",
+      "aliases": [
+        "Pavo20 Pro",
+        "帕沃20Pro",
+        "贝塔Pavo20Pro",
+        "贝塔帕沃20专业版"
+      ],
+      "confidence": "official_spec",
+      "prop": 2.2,
+      "cells": 3,
+      "source": "https://betafpv.com/products/pavo20-pro-brushless-whoop-quadcopter"
+    },
+    {
+      "id": "betafpv_pavo20",
+      "brand": "BetaFPV",
+      "name": "Pavo20",
+      "aliases": [
+        "Pavo20",
+        "帕沃20",
+        "贝塔Pavo20"
+      ],
+      "confidence": "community_typical",
+      "prop": 2,
+      "cells": 3
+    },
+    {
+      "id": "betafpv_pavo25",
+      "brand": "BetaFPV",
+      "name": "Pavo25",
+      "aliases": [
+        "Pavo25",
+        "帕沃25",
+        "贝塔Pavo25"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.5,
+      "cells": null
+    },
+    {
+      "id": "geprc_cinelog35",
+      "brand": "GEPRC",
+      "name": "CineLog35",
+      "aliases": [
+        "CineLog35",
+        "格普35",
+        "格普CineLog35",
+        "格普圈35"
+      ],
+      "confidence": "community_typical",
+      "prop": 3.5,
+      "cells": null
+    },
+    {
+      "id": "geprc_cinelog25",
+      "brand": "GEPRC",
+      "name": "CineLog25",
+      "aliases": [
+        "CineLog25",
+        "格普25",
+        "格普CineLog25",
+        "格普圈25"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.5,
+      "cells": null
+    },
+    {
+      "id": "speedybee_bee35",
+      "brand": "SpeedyBee",
+      "name": "Bee35",
+      "aliases": [
+        "Bee35",
+        "小蜜蜂35",
+        "迅蜂35",
+        "迅蜂Bee35",
+        "小蜜蜂3.5寸"
+      ],
+      "confidence": "community_typical",
+      "prop": 3.5,
+      "cells": null
+    },
+    {
+      "id": "axisflying_cineon_c35",
+      "brand": "AxisFlying",
+      "name": "Cineon C35",
+      "aliases": [
+        "CineonC35",
+        "轴飞C35",
+        "AxisFlyingC35",
+        "轴飞Cineon35"
+      ],
+      "confidence": "community_typical",
+      "prop": 3.5,
+      "cells": null
+    },
+    {
+      "id": "iflight_defender_25",
+      "brand": "iFlight",
+      "name": "Defender 25",
+      "aliases": [
+        "Defender25",
+        "翼飞守卫者25",
+        "守卫者25",
+        "翼飞Defender25"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.5,
+      "cells": null
+    },
+    {
+      "id": "flywoo_flylens_85",
+      "brand": "Flywoo",
+      "name": "FlyLens 85",
+      "aliases": [
+        "FlyLens85",
+        "飞屋FlyLens85",
+        "飞屋镜头85"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    }
+  ]
+}

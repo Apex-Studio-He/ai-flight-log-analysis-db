@@ -1,0 +1,162 @@
+{
+  "airframe_class": {
+    "id": "freestyle_5inch",
+    "label": "主流五寸花飞",
+    "kind": "freestyle",
+    "firmware": "bf",
+    "prop_range_inch": [
+      4.5,
+      5.5
+    ],
+    "cell_options": [
+      4,
+      6
+    ],
+    "layouts": [
+      "true_x",
+      "wide_x",
+      "deadcat"
+    ],
+    "hover_prior_pct": [
+      20,
+      45
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "iflight_nazgul_5",
+      "brand": "iFlight",
+      "name": "Nazgul 5",
+      "aliases": [
+        "Nazgul5",
+        "翼飞暗影5",
+        "暗影5",
+        "翼飞战神5",
+        "NazgulXL5",
+        "翼飞Nazgul5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "iflight_nazgul_evoque_f5",
+      "brand": "iFlight",
+      "name": "Nazgul Evoque F5",
+      "aliases": [
+        "EvoqueF5",
+        "NazgulEvoqueF5",
+        "翼飞Evoque5",
+        "暗影Evoque5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "iflight_nazgul_dc5",
+      "brand": "iFlight",
+      "name": "Nazgul DC5",
+      "aliases": [
+        "NazgulDC5",
+        "翼飞DC5",
+        "暗影DC5",
+        "翼飞暗影死猫5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null,
+      "layout": "deadcat"
+    },
+    {
+      "id": "geprc_mark5",
+      "brand": "GEPRC",
+      "name": "MARK5",
+      "aliases": [
+        "Mark5",
+        "马5",
+        "格普马5",
+        "格普马克5",
+        "马克5",
+        "格普Mark5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "geprc_vapor_d5",
+      "brand": "GEPRC",
+      "name": "Vapor D5",
+      "aliases": [
+        "VaporD5",
+        "格普VaporD5",
+        "格普蒸汽D5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null,
+      "layout": "deadcat"
+    },
+    {
+      "id": "impulserc_apex_5",
+      "brand": "ImpulseRC",
+      "name": "Apex 5",
+      "aliases": [
+        "ImpulseRCApex",
+        "Apex5",
+        "巅峰5",
+        "Apex五寸",
+        "ApexEvo5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "tbs_source_one",
+      "brand": "TBS",
+      "name": "Source One",
+      "aliases": [
+        "SourceOne",
+        "TBS源一",
+        "TBS一号",
+        "源一5寸"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "hglrc_sector_5",
+      "brand": "HGLRC",
+      "name": "Sector 5",
+      "aliases": [
+        "Sector5",
+        "HGLRC扇区5",
+        "扇区5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    },
+    {
+      "id": "axisflying_coral_5",
+      "brand": "AxisFlying",
+      "name": "Coral 5",
+      "aliases": [
+        "Coral5",
+        "轴飞珊瑚5",
+        "珊瑚5"
+      ],
+      "confidence": "community_typical",
+      "prop": 5,
+      "cells": null
+    }
+  ]
+}

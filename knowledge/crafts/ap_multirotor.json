@@ -1,0 +1,54 @@
+{
+  "airframe_class": {
+    "id": "ap_multirotor",
+    "label": "行业、航测和重载多旋翼",
+    "kind": "multi",
+    "firmware": "ap",
+    "prop_range_inch": null,
+    "cell_options": [],
+    "layouts": [
+      "quad",
+      "hexa",
+      "octo",
+      "x8"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "3dr_solo",
+      "brand": "3DR",
+      "name": "Solo",
+      "aliases": [
+        "3DRSolo",
+        "索罗四轴",
+        "3DR索罗"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "holybro_x500",
+      "brand": "Holybro",
+      "name": "X500",
+      "aliases": [
+        "HolybroX500",
+        "禾星X500",
+        "HolybroX500V2",
+        "X500V2"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    }
+  ]
+}

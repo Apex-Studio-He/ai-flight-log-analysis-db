@@ -1,0 +1,433 @@
+[
+  {
+    "id": "bf.guide.legacy",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "核对 2 轴基础值不高于上限"
+    ],
+    "title": "旧版动态D",
+    "body": "4.3/4.4/4.5 的 d_roll 和 d_pitch 为峰值，d_min 对应动态基础值。边界为零时先确认动态功能是否启用。复核时核对 2 轴基础值不高于上限。新旧参数对调会改变阻尼，回退完整配置组。",
+    "side_effects": "新旧参数对调会改变阻尼，回退完整配置组。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/betaflight/betaflight/blob/4.5.5/src/main/cli/settings.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.modern",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "比较同档 D 高频 RMS 和 10–90% 上升时间"
+    ],
+    "title": "新版动态D",
+    "body": "新版 d_roll 和 d_pitch 为基础值。核对 d_max 与启用状态，不把旧版 d_min 配置整段迁移。复核时比较同档 D 高频 RMS 和 10–90% 上升时间。较大的动态跨度可能增加温升。",
+    "side_effects": "较大的动态跨度可能增加温升。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/betaflight/betaflight/blob/2025.12.5/src/main/cli/settings.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.ff",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "对齐目标变化后 100 ms 的前馈尖峰"
+    ],
+    "title": "前馈平滑",
+    "body": "2025.12.5 源码默认 2_POINT 与平滑系数 65。先读取当前 profile，不能据默认值断定实机配置。复核时对齐目标变化后 100 ms 的前馈尖峰。过度平滑会拖慢响应。",
+    "side_effects": "过度平滑会拖慢响应。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/betaflight/betaflight/blob/2025.12.5/src/main/flight/pid.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.yaw",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "偏航"
+    ],
+    "trigger_signals": [
+      "以回中后 35–380 ms 的反向误差复核偏航保持"
+    ],
+    "title": "偏航保持",
+    "body": "分别核对 feedforward_yaw_hold_gain 和 time。检查持续指令结束后残余偏航与目标的相对时序。复核时以回中后 35–380 ms 的反向误差复核偏航保持。维持过久可能产生尾部漂移。",
+    "side_effects": "维持过久可能产生尾部漂移。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/betaflight/betaflight/blob/2025.12.5/src/main/flight/pid.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.chirp",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "对照扫频起止 Hz 与采样率 45% 的上界"
+    ],
+    "title": "Chirp",
+    "body": "核对编译支持与日志标记。普通飞行的急打杆响应不等于受控扫频的频率响应。复核时对照扫频起止 Hz 与采样率 45% 的上界。越过分析带宽会误判衰减。",
+    "side_effects": "越过分析带宽会误判衰减。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://github.com/betaflight/betaflight/blob/2025.12.5/src/main/cli/settings.c",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.slider",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "分别记录滑块前后 3 轴 P、I、D 联动"
+    ],
+    "title": "简化滑块",
+    "body": "简化模式下用主增益和阻尼滑块核对联动，预览变化并保存原配置。避免同时散改 PID。复核时分别记录滑块前后 3 轴 P、I、D 联动。改动多项会失去单项归因。",
+    "side_effects": "改动多项会失去单项归因。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.rpm",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "核对逐路高指令零速帧占比和首次秒数"
+    ],
+    "title": "双向遥测",
+    "body": "比较各电机输出与转速有效率。仅有双向开关不能证明连续遥测可用。复核时核对逐路高指令零速帧占比和首次秒数。遥测掉点不等同机械停转。",
+    "side_effects": "遥测掉点不等同机械停转。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/DSHOT-RPM-Filtering",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.harmonic",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响",
+      "振荡"
+    ],
+    "trigger_signals": [
+      "机械基频 Hz 为电气 RPM 除以极对数再除以 60"
+    ],
+    "title": "谐波",
+    "body": "按极对数将电气转速换成机械频率，逐档核对一二三倍频。转速丢点会破坏比较。复核时机械基频 Hz 为电气 RPM 除以极对数再除以 60。错误极数会让整个谐波组偏移。",
+    "side_effects": "错误极数会让整个谐波组偏移。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/DSHOT-RPM-Filtering",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.idle",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "whoop"
+    ],
+    "symptom_tags": [
+      "偏航"
+    ],
+    "trigger_signals": [
+      "复核低于 35% 油门时的转速连续性"
+    ],
+    "title": "低转稳定性",
+    "body": "低油门甩尾先检查低转遥测、桨和轴承，档位变化时的单个掉点不足以证明失步。复核时复核低于 35% 油门时的转速连续性。过低怠速可能丢失恢复余量。",
+    "side_effects": "过低怠速可能丢失恢复余量。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/DSHOT-RPM-Filtering",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.frame",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "cine"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "至少 2 档峰位差不超过 5 Hz 列为候选"
+    ],
+    "title": "固定峰",
+    "body": "低指令多档峰位接近时检查保护圈、相机座与线束。改变载荷后需重建基线。复核时至少 2 档峰位差不超过 5 Hz 列为候选。误用宽陷波会引入额外延迟。",
+    "side_effects": "误用宽陷波会引入额外延迟。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.notch",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "核对 60–600 Hz 内跨档窄峰数量"
+    ],
+    "title": "动态陷波",
+    "body": "对照最小和最大搜索频率。多条窄峰应逐一核查，增加数量可能增加延迟。复核时核对 60–600 Hz 内跨档窄峰数量。额外陷波可能压制有效响应。",
+    "side_effects": "额外陷波可能压制有效响应。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.quality",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "异响"
+    ],
+    "trigger_signals": [
+      "按中心频率 Hz 除以实际 Q 估计带宽"
+    ],
+    "title": "陷波宽度",
+    "body": "同中心频率下更高 Q 对应更窄频带。先确认漂移幅度能被覆盖。复核时按中心频率 Hz 除以实际 Q 估计带宽。Q 过高可能覆盖不了漂移。",
+    "side_effects": "Q 过高可能覆盖不了漂移。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.lowpass",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "以 20 log10(滤前/滤后 RMS) dB 同档比较"
+    ],
+    "title": "低通与时延",
+    "body": "对照 PT1 和 Biquad 的级数与截止频率。衰减更强也可能增加相位滞后，需比较上升时间。复核时以 20 log10(滤前/滤后 RMS) dB 同档比较。截止频率过低会拖慢纠偏。",
+    "side_effects": "截止频率过低会拖慢纠偏。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.thermal",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "发热"
+    ],
+    "trigger_signals": [
+      "对比每个 1 秒窗的 D 高频 RMS 与温升"
+    ],
+    "title": "D项高频",
+    "body": "比较同档滤后陀螺与 D 项高频 RMS。若明显过热，停飞排查机械阻力和电气异常。复核时对比每个 1 秒窗的 D 高频 RMS 与温升。异响加剧须停飞检查。",
+    "side_effects": "异响加剧须停飞检查。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/Dynamic-D",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.bounce",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "freestyle"
+    ],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "统计至少 3 次回中后反向误差百分比"
+    ],
+    "title": "急停反向误差",
+    "body": "排除回中后再次反打。比较多次同方向同幅度急停，核对超调和稳态增益后再判断阻尼。复核时统计至少 3 次回中后反向误差百分比。过量阻尼可能增加噪声与温升。",
+    "side_effects": "过量阻尼可能增加噪声与温升。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/Dynamic-D",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.wash",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "cine"
+    ],
+    "symptom_tags": [
+      "桨洗"
+    ],
+    "trigger_signals": [
+      "比较 20–70 Hz 误差带能量占比"
+    ],
+    "title": "乱流恢复",
+    "body": "将低油门减速时的中低频跟踪误差与巡航比较。单个频峰不能区分乱流和指令。复核时比较 20–70 Hz 误差带能量占比。单看乱流段会过估静态增益问题。",
+    "side_effects": "单看乱流段会过估静态增益问题。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.relax",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "回弹"
+    ],
+    "trigger_signals": [
+      "检查回中后 0.38 秒积分残留"
+    ],
+    "title": "积分松弛",
+    "body": "对齐快速指令、积分积累和回中时刻，观察 I-term Relax 所在轴。勿把积累误判为纯 D 问题。复核时检查回中后 0.38 秒积分残留。积分恢复不足会在持续外力下漂移。",
+    "side_effects": "积分恢复不足会在持续外力下漂移。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.gravity",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "按 10% 油门分档比较俯仰残差"
+    ],
+    "title": "油门瞬态",
+    "body": "对照油门变化与俯仰残差，核对 Anti-Gravity 和重心。先排除推力不均。复核时按 10% 油门分档比较俯仰残差。过强补偿可能产生油门瞬态抬头。",
+    "side_effects": "过强补偿可能产生油门瞬态抬头。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.tpa",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "race"
+    ],
+    "symptom_tags": [
+      "振荡"
+    ],
+    "trigger_signals": [
+      "检查衰减起点以上的触顶占比 %"
+    ],
+    "title": "高油门衰减",
+    "body": "仅高油门出现振铃时核对 TPA 起点与输出限幅。不能用全段均值决定衰减量。复核时检查衰减起点以上的触顶占比 %。高油门衰减过强会降低控制余量。",
+    "side_effects": "高油门衰减过强会降低控制余量。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.delay",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "race"
+    ],
+    "symptom_tags": [
+      "跟踪"
+    ],
+    "trigger_signals": [
+      "对齐 10% 响应延迟和 90% 到达时间"
+    ],
+    "title": "手感",
+    "body": "前馈与角速度曲线都会影响响应。先稳定闭环，再比较相近目标变化率的响应延迟。复核时对齐 10% 响应延迟和 90% 到达时间。只追求更快响应可能增加回弹。",
+    "side_effects": "只追求更快响应可能增加回弹。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.energy",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "long"
+    ],
+    "symptom_tags": [
+      "漂移"
+    ],
+    "trigger_signals": [
+      "长臂机先查 2–10 Hz 慢摆和 80–160 Hz 结构峰"
+    ],
+    "title": "慢摆",
+    "body": "长臂机对照低频误差、输出偏置和电压，分开检查风、载荷、重心。复核时长臂机先查 2–10 Hz 慢摆和 80–160 Hz 结构峰。盲降低通可能使慢摆加剧。",
+    "side_effects": "盲降低通可能使慢摆加剧。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.jello",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [
+      "camera"
+    ],
+    "symptom_tags": [
+      "果冻"
+    ],
+    "trigger_signals": [
+      "核对 60–600 Hz 的峰与视频异常秒数"
+    ],
+    "title": "影像果冻",
+    "body": "将视频时间点对齐陀螺滤前谱。相机安装与快门也会影响果冻，不能只凭画面改 PID。复核时核对 60–600 Hz 的峰与视频异常秒数。相机减震也可能引起局部低频晃动。",
+    "side_effects": "相机减震也可能引起局部低频晃动。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/app/pid-tuning-tab",
+    "confidence": "heuristic"
+  },
+  {
+    "id": "bf.guide.desync",
+    "revision": 2,
+    "ecosystem": "bf",
+    "firmware_range": "4.3.x / 4.4.x / 4.5.x / 2025.12.x / 2026.6.x",
+    "airframe_tags": [],
+    "symptom_tags": [
+      "上冲或失控"
+    ],
+    "trigger_signals": [
+      "逐路核对高输出中 eRPM 为 0 的帧数"
+    ],
+    "title": "转速中断",
+    "body": "高输出伴零转速时停飞。检查遥测连续性与动力链路，区分通信中断和推力丢失。复核时逐路核对高输出中 eRPM 为 0 的帧数。通信中断与动力丢失必须分开排查。",
+    "side_effects": "通信中断与动力丢失必须分开排查。复测该指标恶化时恢复上次已核验配置。",
+    "source_note": "https://betaflight.com/docs/wiki/guides/current/DSHOT-RPM-Filtering",
+    "confidence": "heuristic"
+  }
+]

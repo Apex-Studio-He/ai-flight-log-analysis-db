@@ -1,0 +1,100 @@
+{
+  "airframe_class": {
+    "id": "freestyle_micro_3inch",
+    "label": "轻量花飞与牙签机",
+    "kind": "freestyle",
+    "firmware": "bf",
+    "prop_range_inch": [
+      2.5,
+      3.5
+    ],
+    "cell_options": [
+      2,
+      3,
+      4
+    ],
+    "layouts": [
+      "true_x",
+      "wide_x",
+      "deadcat"
+    ],
+    "hover_prior_pct": [
+      20,
+      45
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "darwinfpv_babyape",
+      "brand": "DarwinFPV",
+      "name": "BabyApe",
+      "aliases": [
+        "BabyApe",
+        "达尔文小猿",
+        "达尔文BabyApe",
+        "小猿3寸"
+      ],
+      "confidence": "community_typical",
+      "prop": 3,
+      "cells": null
+    },
+    {
+      "id": "darwinfpv_babyape_ii",
+      "brand": "DarwinFPV",
+      "name": "BabyApe II",
+      "aliases": [
+        "BabyApeII",
+        "BabyApe2",
+        "达尔文小猿二代",
+        "达尔文BabyApe2"
+      ],
+      "confidence": "community_typical",
+      "prop": 3.5,
+      "cells": null
+    },
+    {
+      "id": "happymodel_crux3",
+      "brand": "Happymodel",
+      "name": "Crux3",
+      "aliases": [
+        "Crux3",
+        "嗨模型Crux3",
+        "海模Crux3"
+      ],
+      "confidence": "community_typical",
+      "prop": 3,
+      "cells": null
+    },
+    {
+      "id": "geprc_phantom",
+      "brand": "GEPRC",
+      "name": "Phantom",
+      "aliases": [
+        "GEPRCPhantom",
+        "格普幻影",
+        "格普Phantom"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.5,
+      "cells": null
+    },
+    {
+      "id": "emax_tinyhawk_ii_freestyle",
+      "brand": "EMAX",
+      "name": "Tinyhawk II Freestyle",
+      "aliases": [
+        "Tinyhawk2Freestyle",
+        "TinyhawkIIFreestyle",
+        "银燕小鹰二代花飞"
+      ],
+      "confidence": "community_typical",
+      "prop": 2.5,
+      "cells": null
+    }
+  ]
+}

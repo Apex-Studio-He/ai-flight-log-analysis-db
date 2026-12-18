@@ -1,0 +1,148 @@
+{
+  "airframe_class": {
+    "id": "whoop_65_85",
+    "label": "室内微型圈机",
+    "kind": "whoop",
+    "firmware": "bf",
+    "prop_range_inch": [
+      1.2,
+      2
+    ],
+    "cell_options": [
+      1,
+      2
+    ],
+    "layouts": [
+      "ducted"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline",
+    "wheelbase_range_mm": [
+      65,
+      85
+    ]
+  },
+  "models": [
+    {
+      "id": "betafpv_air65",
+      "brand": "BetaFPV",
+      "name": "Air65",
+      "aliases": [
+        "Air65",
+        "贝塔Air65",
+        "小气65",
+        "贝塔空气65"
+      ],
+      "confidence": "community_typical",
+      "prop": 1.22,
+      "cells": 1,
+      "wheelbase_mm": 65
+    },
+    {
+      "id": "betafpv_air75",
+      "brand": "BetaFPV",
+      "name": "Air75",
+      "aliases": [
+        "Air75",
+        "贝塔Air75",
+        "小气75",
+        "贝塔空气75"
+      ],
+      "confidence": "community_typical",
+      "prop": 1.57,
+      "cells": 1,
+      "wheelbase_mm": 75
+    },
+    {
+      "id": "betafpv_meteor65",
+      "brand": "BetaFPV",
+      "name": "Meteor65",
+      "aliases": [
+        "Meteor65",
+        "流星65",
+        "贝塔流星65"
+      ],
+      "confidence": "community_typical",
+      "prop": 1.22,
+      "cells": 1,
+      "wheelbase_mm": 65
+    },
+    {
+      "id": "betafpv_meteor75_pro",
+      "brand": "BetaFPV",
+      "name": "Meteor75 Pro",
+      "aliases": [
+        "Meteor75Pro",
+        "流星75Pro",
+        "贝塔流星75Pro"
+      ],
+      "confidence": "community_typical",
+      "prop": 1.77,
+      "cells": 1
+    },
+    {
+      "id": "betafpv_meteor85",
+      "brand": "BetaFPV",
+      "name": "Meteor85",
+      "aliases": [
+        "Meteor85",
+        "流星85",
+        "贝塔流星85"
+      ],
+      "confidence": "community_typical",
+      "prop": 2,
+      "cells": 2,
+      "wheelbase_mm": 85
+    },
+    {
+      "id": "happymodel_mobula6",
+      "brand": "Happymodel",
+      "name": "Mobula6",
+      "aliases": [
+        "Mobula6",
+        "海模6",
+        "嗨模型Mobula6",
+        "魔鬼鱼6"
+      ],
+      "confidence": "community_typical",
+      "prop": 1.22,
+      "cells": 1,
+      "wheelbase_mm": 65
+    },
+    {
+      "id": "happymodel_mobula7",
+      "brand": "Happymodel",
+      "name": "Mobula7",
+      "aliases": [
+        "Mobula7",
+        "海模7",
+        "嗨模型Mobula7",
+        "魔鬼鱼7"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null,
+      "wheelbase_mm": 75
+    },
+    {
+      "id": "emax_tinyhawk",
+      "brand": "EMAX",
+      "name": "Tinyhawk",
+      "aliases": [
+        "Tinyhawk",
+        "小鹰Whoop",
+        "银燕小鹰"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    }
+  ]
+}

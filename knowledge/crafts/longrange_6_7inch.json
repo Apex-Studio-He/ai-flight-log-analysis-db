@@ -1,0 +1,100 @@
+{
+  "airframe_class": {
+    "id": "longrange_6_7inch",
+    "label": "中大桨远航与山脊冲浪",
+    "kind": "long",
+    "firmware": "bf",
+    "prop_range_inch": [
+      6,
+      7.5
+    ],
+    "cell_options": [
+      6
+    ],
+    "layouts": [
+      "true_x",
+      "deadcat"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      80,
+      160
+    ],
+    "confidence": "archetype_baseline",
+    "battery_options": [
+      "lipo",
+      "li_ion"
+    ]
+  },
+  "models": [
+    {
+      "id": "iflight_chimera7",
+      "brand": "iFlight",
+      "name": "Chimera7",
+      "aliases": [
+        "Chimera7",
+        "奇美拉7",
+        "翼飞奇美拉7",
+        "翼飞Chimera7"
+      ],
+      "confidence": "community_typical",
+      "prop": 7,
+      "cells": null
+    },
+    {
+      "id": "iflight_bob57",
+      "brand": "iFlight",
+      "name": "Bob57",
+      "aliases": [
+        "Bob57",
+        "翼飞Bob57",
+        "鲍勃57"
+      ],
+      "confidence": "community_typical",
+      "prop": 6,
+      "cells": 6
+    },
+    {
+      "id": "geprc_moz7",
+      "brand": "GEPRC",
+      "name": "MOZ7",
+      "aliases": [
+        "MOZ7",
+        "格普MOZ7",
+        "格普莫兹7"
+      ],
+      "confidence": "community_typical",
+      "prop": 7,
+      "cells": null
+    },
+    {
+      "id": "geprc_crocodile_7",
+      "brand": "GEPRC",
+      "name": "Crocodile 7",
+      "aliases": [
+        "Crocodile7",
+        "格普鳄鱼7",
+        "鳄鱼7"
+      ],
+      "confidence": "community_typical",
+      "prop": 7,
+      "cells": null
+    },
+    {
+      "id": "hglrc_rekon7",
+      "brand": "HGLRC",
+      "name": "Rekon7",
+      "aliases": [
+        "Rekon7",
+        "HGLRC雷孔7",
+        "雷孔7"
+      ],
+      "confidence": "community_typical",
+      "prop": 7,
+      "cells": null
+    }
+  ]
+}

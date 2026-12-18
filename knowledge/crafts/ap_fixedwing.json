@@ -1,0 +1,46 @@
+{
+  "airframe_class": {
+    "id": "ap_fixedwing",
+    "label": "固定翼与 VTOL",
+    "kind": "wing",
+    "firmware": "ap",
+    "prop_range_inch": null,
+    "cell_options": [],
+    "layouts": [
+      "wing",
+      "vtol"
+    ],
+    "hover_prior_pct": null,
+    "resonance_search_hz": null,
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "3dr_aero",
+      "brand": "3DR",
+      "name": "Aero",
+      "aliases": [
+        "3DRAero",
+        "3DR航测翼",
+        "3DRAeroM"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null
+    },
+    {
+      "id": "skywalker_x8",
+      "brand": "Skywalker",
+      "name": "X8",
+      "aliases": [
+        "SkywalkerX8",
+        "天行者X8",
+        "天行者飞翼X8"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null,
+      "layout": "wing"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "airframe_class": {
+    "id": "cinelifter_heavy",
+    "label": "重载电影机",
+    "kind": "camera",
+    "firmware": "bf",
+    "prop_range_inch": [
+      8,
+      null
+    ],
+    "cell_options": [],
+    "layouts": [
+      "x8",
+      "true_x",
+      "deadcat"
+    ],
+    "hover_prior_pct": [
+      25,
+      55
+    ],
+    "resonance_search_hz": [
+      15,
+      600
+    ],
+    "confidence": "archetype_baseline"
+  },
+  "models": [
+    {
+      "id": "iflight_taurus_x8",
+      "brand": "iFlight",
+      "name": "Taurus X8",
+      "aliases": [
+        "TaurusX8",
+        "翼飞金牛座X8",
+        "金牛X8",
+        "金牛座X8"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null,
+      "layout": "x8"
+    },
+    {
+      "id": "shendrones_siccario",
+      "brand": "Shendrones",
+      "name": "Siccario",
+      "aliases": [
+        "Siccario",
+        "神龙Siccario",
+        "Shendrones电影机"
+      ],
+      "confidence": "archetype_baseline",
+      "prop": null,
+      "cells": null,
+      "layout": "x8"
+    }
+  ]
+}
